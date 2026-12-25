@@ -85,18 +85,31 @@ function labelFor(record) {
 
 function categoryFor(record) {
   const tags = record.tags;
-  if (tags.shop) return 'shop';
-  if (['restaurant', 'cafe', 'fast_food', 'food_court', 'bar', 'pub', 'ice_cream', 'canteen', 'marketplace'].includes(tags.amenity)) return 'food';
-  if (tags.tourism) return 'stay';
+  if (tags.government || tags.office === 'government' || ['townhall', 'police', 'fire_station', 'post_office', 'courthouse', 'public_building'].includes(tags.amenity)) return 'government';
+  if (['school', 'kindergarten', 'college', 'university', 'language_school', 'music_school'].includes(tags.amenity) || tags.education) return 'education';
+  if (tags.healthcare || ['hospital', 'clinic', 'doctors', 'dentist', 'pharmacy'].includes(tags.amenity)) return 'health';
+  if (['restaurant', 'cafe', 'fast_food', 'food_court', 'bar', 'pub', 'ice_cream', 'canteen'].includes(tags.amenity) || tags.cuisine) return 'food';
+  if (tags.shop) return 'retail';
+  if (tags.tourism || tags.building === 'hotel') return 'lodging';
+  if (tags.office) return 'office';
+  if (tags.industrial || tags.landuse === 'industrial') return 'industrial';
+  if (['apartments', 'apartment', 'condominium', 'residential', 'dormitory', 'mixed_use'].includes(tags.building) || tags.landuse === 'residential') return 'residential';
+  if (tags.public_transport || ['station', 'halt'].includes(tags.railway)) return 'transport';
+  if (tags.leisure || tags.sport || tags.club) return 'community';
+  if (['retail', 'commercial'].includes(tags.landuse) || ['retail', 'commercial', 'warehouse'].includes(tags.building)) return 'commercial';
   if (tags.craft) return 'craft';
-  if (tags.leisure || tags.sport || tags.club) return 'leisure';
-  if (tags.office || tags.healthcare || tags.emergency || tags.amenity) return 'services';
-  return 'other';
+  return 'services';
 }
 
 function categoryLabel(record) {
   const tags = record.tags;
-  const value = tags.shop || tags.amenity || tags.tourism || tags.craft || tags.office || tags.healthcare || tags.leisure || tags.sport || tags.club || tags.emergency || 'business';
+  const group = {
+    government: 'หน่วยงานรัฐ', education: 'การศึกษา', health: 'สุขภาพ', food: 'อาหาร/เครื่องดื่ม',
+    retail: 'ค้าปลีก/ค้าส่ง', lodging: 'ที่พัก', office: 'สำนักงาน/ธุรกิจ', industrial: 'ผลิต/อุตสาหกรรม',
+    residential: 'ที่พักอาศัย/คอนโด', transport: 'ขนส่ง', community: 'ชุมชน/กีฬา/นันทนาการ',
+    commercial: 'พื้นที่พาณิชย์', craft: 'ช่าง/ผู้ผลิต', services: 'บริการ/อื่น ๆ'
+  }[categoryFor(record)];
+  const value = tags.shop || tags.amenity || tags.tourism || tags.craft || tags.office || tags.healthcare || tags.leisure || tags.sport || tags.club || tags.building || tags.landuse || tags.public_transport || tags.industrial;
   const names = {
     restaurant: 'ร้านอาหาร', cafe: 'คาเฟ่', fast_food: 'อาหารจานด่วน', food_court: 'ศูนย์อาหาร',
     bar: 'บาร์', pub: 'ผับ', ice_cream: 'ไอศกรีม', canteen: 'โรงอาหาร', marketplace: 'ตลาด',
@@ -106,10 +119,12 @@ function categoryLabel(record) {
     company: 'บริษัท', government: 'หน่วยงานรัฐ', financial: 'การเงิน', insurance: 'ประกัน',
     fitness_centre: 'ฟิตเนส', sports_centre: 'ศูนย์กีฬา', pitch: 'สนามกีฬา', playground: 'สนามเด็กเล่น',
     bank: 'ธนาคาร', hospital: 'โรงพยาบาล', clinic: 'คลินิก', parking: 'ที่จอดรถ', post_office: 'ไปรษณีย์',
-    bus_station: 'สถานีรถโดยสาร', ferry_terminal: 'ท่าเรือ', school: 'โรงเรียน', college: 'วิทยาลัย',
-    fuel: 'สถานีบริการน้ำมัน', park: 'สวนสาธารณะ', attraction: 'แหล่งท่องเที่ยว', townhall: 'หน่วยงานรัฐ'
+    bus_station: 'สถานีรถโดยสาร', ferry_terminal: 'ท่าเรือ', school: 'โรงเรียน', college: 'วิทยาลัย', university: 'มหาวิทยาลัย',
+    fuel: 'สถานีบริการน้ำมัน', park: 'สวนสาธารณะ', attraction: 'แหล่งท่องเที่ยว', townhall: 'สำนักงานเขต', apartments: 'อาคารชุด',
+    residential: 'ที่พักอาศัย', commercial: 'พื้นที่พาณิชย์', industrial: 'โรงงาน/อุตสาหกรรม', station: 'สถานี', kindergarten: 'อนุบาล'
   };
-  return names[value] || value.replaceAll('_', ' ');
+  const detail = value ? (names[value] || value.replaceAll('_', ' ')) : '';
+  return detail && detail !== group ? `${group} · ${detail}` : group;
 }
 
 function formatDistance(meters) {
@@ -298,7 +313,7 @@ function renderBusinesses() {
     return categoryOk && (!query || searchable.includes(query));
   });
   byId('result-count').textContent = String(businesses.length);
-  byId('loaded-count').textContent = `แสดง ${Math.min(visibleLimit, filtered.length).toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} ร้านที่ตรงตัวกรอง · ข้อมูลร้านจาก OSM พร้อมใช้งาน`;
+  byId('loaded-count').textContent = `แสดง ${Math.min(visibleLimit, filtered.length).toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} สถานที่ที่ตรงตัวกรอง · ข้อมูลสาธารณะจาก OSM`;
   const list = byId('results');
   list.replaceChildren();
   const table = byId('table-results');
@@ -335,7 +350,7 @@ function renderBusinesses() {
 
 function displayFetchedAt(fetchedAt, count) {
   const formatted = new Date(fetchedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-  status(`บันทึกข้อมูล ${count.toLocaleString('th-TH')} ร้านในรัศมี 5 กม. · อัปเดต ${formatted}`);
+  status(`บันทึกข้อมูล ${count.toLocaleString('th-TH')} สถานที่ในรัศมี 5 กม. · อัปเดต ${formatted}`);
 }
 
 async function loadBusinesses({ refresh = false } = {}) {
@@ -377,7 +392,7 @@ async function loadBusinesses({ refresh = false } = {}) {
       visibleLimit = PAGE_SIZE;
       renderBusinesses();
       const formatted = new Date(fetchedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-      status(`แสดงข้อมูลสำรอง ${businesses.length.toLocaleString('th-TH')} ร้านจาก OpenStreetMap · ชุดข้อมูล ${formatted}`);
+      status(`แสดงข้อมูลสำรอง ${businesses.length.toLocaleString('th-TH')} สถานที่จาก OpenStreetMap · ชุดข้อมูล ${formatted}`);
       return;
     } catch {
       // Use the most recent browser-local cache below when neither live API nor the static snapshot is available.

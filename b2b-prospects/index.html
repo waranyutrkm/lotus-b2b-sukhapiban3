@@ -20,18 +20,18 @@
       <div>
         <p class="eyebrow">B2B FIELD SALES · PROSPECTING</p>
         <h1>ค้นหาร้านรอบสาขา</h1>
-        <p class="subhead">ดึงรายชื่อร้านค้า ร้านอาหาร และธุรกิจทั้งหมดในรัศมี 5 กม. เพื่อให้ทีมขายวางแผนเข้าพบลูกค้า</p>
+        <p class="subhead">ค้นหาร้านค้า ร้านอาหาร โรงแรม คอนโด โรงเรียน หน่วยงานรัฐ สำนักงาน และสถานประกอบการในรัศมี 5 กม. เพื่อให้ทีมขายจัดลำดับและวางแผนเข้าพบ</p>
       </div>
       <div class="intro-actions"><a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit" target="_blank" rel="noopener noreferrer">เปิดฐานข้อมูลและบันทึกการขาย ↗</a><a class="back-link" href="/fresh-picks/">ดูสินค้า Fresh Picks ↗</a></div>
     </section>
 
     <section class="search-panel" aria-label="ข้อมูลการค้นหาร้าน">
-      <div class="area-summary"><span class="area-icon">⌖</span><div><strong>ค้นหาร้านทั้งหมดในรัศมี 5 กม.</strong><small>รอบ Lotus’s สุขาภิบาล 3 · ค้นหาอัตโนมัติจากข้อมูล OpenStreetMap</small></div></div>
+      <div class="area-summary"><span class="area-icon">⌖</span><div><strong>ค้นหาสถานที่เป้าหมายทั้งหมดในรัศมี 5 กม.</strong><small>รอบ Lotus’s สุขาภิบาล 3 · ธุรกิจ หน่วยงาน สถาบัน และสถานที่ที่มีข้อมูลใน OpenStreetMap</small></div></div>
       <button class="search-button" id="search-button" type="button">↻ อัปเดตข้อมูลร้าน</button>
     </section>
 
     <div class="notice" role="note">
-      ข้อมูลร้านตั้งต้นมาจาก OpenStreetMap (© OpenStreetMap contributors · ODbL) · ข้อมูลลูกค้าและบันทึกของ Sale อยู่ใน Google Sheets ส่วนตัว ต้องเข้าสู่ระบบ Google และมีสิทธิ์เข้าถึง · ใช้ “เปิด Google Maps” เพื่อดูแผนที่และนำทาง
+      ข้อมูลสถานที่ตั้งต้นมาจาก OpenStreetMap (© OpenStreetMap contributors · ODbL) · ความครอบคลุมขึ้นกับข้อมูลที่ผู้ทำแผนที่บันทึก · ข้อมูลลูกค้าและบันทึกของ Sale อยู่ใน Google Sheets ส่วนตัว ต้องเข้าสู่ระบบ Google และมีสิทธิ์เข้าถึง · ใช้ “เปิด Google Maps” เพื่อดูแผนที่และนำทาง
     </div>
 
     <section class="workspace">
@@ -42,7 +42,7 @@
       <section class="results-panel">
         <div class="results-heading"><div><p class="eyebrow">5 KM · LOCAL OSM DATA</p><h2>ร้านในพื้นที่</h2></div><span id="result-count" class="count-pill">0</span></div>
         <p id="status" class="status" role="status" aria-live="polite">กำลังดึงรายชื่อร้านในพื้นที่…</p>
-        <div class="list-tools"><label class="search-input-wrap"><span>⌕</span><input id="filter-text" type="search" placeholder="ค้นหาชื่อหรือข้อมูลร้าน…" aria-label="ค้นหาร้านในรายการ"></label><select id="category-filter" aria-label="กรองประเภทร้าน"><option value="all">ทุกประเภทร้าน</option><option value="food">ร้านอาหาร/เครื่องดื่ม</option><option value="shop">ร้านค้า</option><option value="stay">ที่พัก</option><option value="craft">งานช่าง/ผู้ผลิต</option><option value="services">บริการ/สุขภาพ/หน่วยงาน</option><option value="leisure">กีฬา/นันทนาการ</option></select></div>
+        <div class="list-tools"><label class="search-input-wrap"><span>⌕</span><input id="filter-text" type="search" placeholder="ค้นหาชื่อหรือข้อมูลร้าน…" aria-label="ค้นหาร้านในรายการ"></label><select id="category-filter" aria-label="กรองประเภทร้าน"><option value="all">ทุกกลุ่มเป้าหมาย</option><option value="food">ร้านอาหาร/เครื่องดื่ม</option><option value="retail">ค้าปลีก/ค้าส่ง</option><option value="government">หน่วยงานรัฐ</option><option value="education">โรงเรียน/การศึกษา</option><option value="health">สุขภาพ</option><option value="office">สำนักงาน/ธุรกิจ</option><option value="industrial">โรงงาน/อุตสาหกรรม</option><option value="lodging">โรงแรม/ที่พัก</option><option value="residential">คอนโด/ที่พักอาศัย</option><option value="commercial">พื้นที่พาณิชย์</option><option value="transport">ขนส่ง</option><option value="community">ชุมชน/กีฬา/นันทนาการ</option><option value="craft">ช่าง/ผู้ผลิต</option><option value="services">บริการ/อื่น ๆ</option></select></div>
         <div class="view-switch" role="group" aria-label="รูปแบบรายการ"><button type="button" class="view-button active" data-view="table" aria-pressed="true">ตาราง</button><button type="button" class="view-button" data-view="cards" aria-pressed="false">การ์ด</button><button type="button" class="export-button" id="export-csv">ดาวน์โหลด CSV</button></div>
         <p id="loaded-count" class="loaded-count"></p>
         <div id="table-wrap" class="table-wrap"><table><thead><tr><th>ชื่อร้าน</th><th>ประเภท</th><th>ระยะ</th><th>เบอร์โทร</th><th>ที่อยู่</th><th>เมนู/แบรนด์</th><th>เวลาเปิด</th><th>เว็บไซต์</th><th>แผนที่</th><th>บันทึก</th></tr></thead><tbody id="table-results"></tbody></table><button id="table-more" class="load-more" type="button" hidden></button></div>
