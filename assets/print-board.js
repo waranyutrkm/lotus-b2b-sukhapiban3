@@ -18,6 +18,16 @@ const GROUPS = [
   ['services', 'บริการ / อื่น ๆ', '#798786']
 ];
 const GROUP_MAP = new Map(GROUPS.map(([id, label, color]) => [id, { id, label, color }]));
+const GRADE_MAP = {
+  A: { stars: '★★★', color: '#08745f', label: 'โอกาสตรง · ร้านอาหาร/ค้าปลีกอาหาร' },
+  B: { stars: '★★', color: '#c77c25', label: 'สถาบัน/ที่พัก · ตรวจฝ่ายจัดซื้อ' },
+  C: { stars: '★', color: '#647785', label: 'ธุรกิจทั่วไป · คัดกรองเพิ่ม' },
+  D: { stars: '—', color: '#a4acab', label: 'ไม่เข้าเกณฑ์เป้าหมาย A/B' }
+};
+const DIRECT_FOOD_AMENITIES = new Set(['restaurant', 'cafe', 'fast_food', 'food_court', 'canteen', 'bar', 'pub', 'ice_cream', 'marketplace']);
+const DIRECT_FOOD_SHOPS = new Set(['supermarket', 'convenience', 'grocery', 'greengrocer', 'butcher', 'seafood', 'fishmonger', 'deli', 'bakery', 'food', 'farm', 'wholesale', 'dairy', 'frozen_food']);
+const INSTITUTION_AMENITIES = new Set(['school', 'kindergarten', 'college', 'university', 'hospital', 'clinic', 'doctors', 'nursing_home']);
+const LODGING_TYPES = new Set(['hotel', 'guest_house', 'motel', 'hostel']);
 let records = [];
 let areaMap;
 let markerLayer;
@@ -55,15 +65,56 @@ function displayName(record) {
   return tags.name || tags['name:th'] || tags.brand || tags.operator || tags.shop || tags.amenity || tags.tourism || tags.office || tags.building || `ไม่มีชื่อ · ${record.type}/${record.id}`;
 }
 
+function prospectGrade(tags, name, sourceType = '') {
+  const hasRealName = Boolean(tags.name || tags['name:th'] || tags.brand || tags.operator || (sourceType === 'BMA school' && name));
+  if (!hasRealName) return { grade: 'D', stars: GRADE_MAP.D.stars, color: GRADE_MAP.D.color, reason: 'ไม่มีชื่อสถานที่ชัดเจน · ตรวจหน้างานก่อนเพิ่มเป็นเป้าหมาย' };
+  if (DIRECT_FOOD_AMENITIES.has(tags.amenity) || DIRECT_FOOD_SHOPS.has(tags.shop) || tags.craft === 'food' || tags.industrial === 'food') {
+    return { grade: 'A', stars: GRADE_MAP.A.stars, color: GRADE_MAP.A.color, reason: 'ร้านอาหาร/ค้าปลีกอาหาร · เสนอวัตถุดิบสด · ตรวจครัว ผู้ซื้อ รอบสั่ง และซัพพลายเออร์' };
+  }
+  if (sourceType === 'BMA school' || INSTITUTION_AMENITIES.has(tags.amenity) || tags.healthcare || LODGING_TYPES.has(tags.tourism) || LODGING_TYPES.has(tags.building)) {
+    return { grade: 'B', stars: GRADE_MAP.B.stars, color: GRADE_MAP.B.color, reason: 'สถาบัน/สุขภาพ/ที่พัก · อาจจัดซื้อเป็นรอบ · หาแผนกจัดซื้อหรือผู้ดูแลครัว' };
+  }
+  if (tags.government || tags.office || ['townhall', 'post_office', 'courthouse', 'public_building'].includes(tags.amenity)) {
+    return { grade: 'C', stars: GRADE_MAP.C.stars, color: GRADE_MAP.C.color, reason: 'หน่วยงาน/สำนักงาน · ตรวจว่ามีโรงอาหาร/สวัสดิการและผู้จัดซื้อก่อนนัด' };
+  }
+  if (tags.shop || tags.industrial || ['retail', 'commercial'].includes(tags.landuse) || ['retail', 'commercial', 'warehouse'].includes(tags.building)) {
+    return { grade: 'C', stars: GRADE_MAP.C.stars, color: GRADE_MAP.C.color, reason: 'ธุรกิจทั่วไป · ถามการใช้วัตถุดิบสดและผู้มีอำนาจซื้อก่อนนัด' };
+  }
+  return { grade: 'D', stars: GRADE_MAP.D.stars, color: GRADE_MAP.D.color, reason: 'ไม่ใช่ร้าน/องค์กรที่เข้าเกณฑ์ซื้ออาหารสดจากแท็กสาธารณะ' };
+}
+
+function normalizeName(value) {
+  return value.normalize('NFKC').toLocaleLowerCase('th').replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+function distanceBetween(a, b) {
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const dLat = radians(a.lat - b.lat);
+  const dLon = radians(a.lon - b.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+function dedupeCloseNamedTargets(list) {
+  const result = [];
+  const sorted = [...list].sort((a, b) => Number(Boolean(b.tags.phone || b.tags['contact:phone'])) - Number(Boolean(a.tags.phone || a.tags['contact:phone'])));
+  for (const record of sorted) {
+    const normalized = normalizeName(displayName(record));
+    const duplicate = result.find((existing) => normalizeName(displayName(existing)) === normalized && distanceBetween(existing, record) <= 35);
+    if (!duplicate) result.push(record);
+  }
+  return result;
+}
+
 function detailType(tags) {
   const raw = tags.shop || tags.amenity || tags.tourism || tags.office || tags.healthcare || tags.craft || tags.leisure || tags.sport || tags.building || tags.landuse || tags.public_transport || tags.industrial || 'ธุรกิจ/สถานที่';
   const labels = {
-    restaurant: 'ร้านอาหาร', cafe: 'คาเฟ่', fast_food: 'อาหารจานด่วน', food_court: 'ศูนย์อาหาร', bar: 'บาร์',
+    restaurant: 'ร้านอาหาร', cafe: 'คาเฟ่', fast_food: 'อาหารจานด่วน', food_court: 'ศูนย์อาหาร', bar: 'บาร์', marketplace: 'ตลาด',
     bakery: 'เบเกอรี่', supermarket: 'ซูเปอร์มาร์เก็ต', convenience: 'ร้านสะดวกซื้อ', wholesale: 'ค้าส่ง',
     townhall: 'สำนักงานเขต', police: 'สถานีตำรวจ', post_office: 'ไปรษณีย์', school: 'โรงเรียน', kindergarten: 'อนุบาล',
     college: 'วิทยาลัย', university: 'มหาวิทยาลัย', hospital: 'โรงพยาบาล', clinic: 'คลินิก', doctors: 'แพทย์',
     dentist: 'ทันตแพทย์', pharmacy: 'ร้านยา', company: 'บริษัท', government: 'หน่วยงานรัฐ', hotel: 'โรงแรม',
-    guest_house: 'เกสต์เฮาส์', apartments: 'อาคารชุด', residential: 'ที่พักอาศัย', station: 'สถานี',
+    guest_house: 'เกสต์เฮาส์', apartments: 'อาคารชุด', residential: 'ที่พักอาศัย', station: 'สถานี', bma_school: 'โรงเรียน กทม.',
     fitness_centre: 'ฟิตเนส', sports_centre: 'ศูนย์กีฬา', park: 'สวนสาธารณะ', warehouse: 'คลังสินค้า'
   };
   const rawLabel = labels[raw] || raw.replaceAll('_', ' ');
@@ -87,23 +138,26 @@ function currentRecords() {
 function populateSummary(list) {
   const count = (ids) => list.filter((record) => ids.includes(record.group)).length;
   document.getElementById('total-count').textContent = list.length.toLocaleString('th-TH');
-  document.getElementById('food-count').textContent = count(['food']).toLocaleString('th-TH');
-  document.getElementById('retail-count').textContent = count(['retail']).toLocaleString('th-TH');
-  document.getElementById('institution-count').textContent = count(['government', 'education', 'health']).toLocaleString('th-TH');
-  document.getElementById('stay-count').textContent = count(['lodging', 'residential']).toLocaleString('th-TH');
+  document.getElementById('food-count').textContent = list.filter((record) => record.grade === 'A').length.toLocaleString('th-TH');
+  document.getElementById('retail-count').textContent = list.filter((record) => record.grade === 'B').length.toLocaleString('th-TH');
+  document.getElementById('institution-count').textContent = count(['food']).toLocaleString('th-TH');
+  document.getElementById('stay-count').textContent = list.filter((record) => record.grade === 'A' && record.tags.shop).length.toLocaleString('th-TH');
 
-  const counts = new Map(GROUPS.map(([id]) => [id, list.filter((record) => record.group === id).length]));
   const legend = document.getElementById('legend');
   legend.replaceChildren();
-  for (const [id, label, color] of GROUPS) {
+  const gradeRows = [
+    ['A', '★★★ · ร้านอาหาร/ค้าปลีกอาหาร'],
+    ['B', '★★ · โรงเรียน/สุขภาพ/ที่พัก']
+  ];
+  for (const [grade, label] of gradeRows) {
     const item = document.createElement('li');
     const dot = document.createElement('i');
     dot.className = 'legend-dot';
-    dot.style.backgroundColor = color;
+    dot.style.backgroundColor = GRADE_MAP[grade].color;
     const name = document.createElement('span');
     name.textContent = label;
     const total = document.createElement('b');
-    total.textContent = counts.get(id).toLocaleString('th-TH');
+    total.textContent = list.filter((record) => record.grade === grade).length.toLocaleString('th-TH');
     item.append(dot, name, total);
     legend.append(item);
   }
@@ -183,7 +237,8 @@ function drawMap(list) {
   markerLayer.clearLayers();
   for (const record of list) {
     const group = GROUP_MAP.get(record.group);
-    L.circleMarker([record.lat, record.lon], { radius: 2.4, color: '#fff', weight: .55, fillColor: group.color, fillOpacity: .86 }).addTo(markerLayer);
+    const grade = GRADE_MAP[record.grade] || GRADE_MAP.D;
+    L.circleMarker([record.lat, record.lon], { radius: record.grade === 'A' ? 4.2 : 3.5, color: '#fff', weight: .8, fillColor: grade.color, fillOpacity: .94 }).addTo(markerLayer);
     const taggedBrand = `${record.tags.brand || ''} ${record.tags.operator || ''}`;
     const mapBrand = ['Makro', 'Tops', 'Big C', 'Lotus'].find((brand) => taggedBrand.toLowerCase().includes(brand.toLowerCase()));
     if (mapBrand) {
@@ -204,7 +259,7 @@ function createDirectoryPage(pageRecords, pageIndex, pageCount, allList) {
   kicker.className = 'kicker';
   kicker.textContent = 'LOTUS B2B · FIELD DIRECTORY';
   const title = document.createElement('h2');
-  title.textContent = 'บัญชีรายชื่อสถานที่เป้าหมาย';
+  title.textContent = 'ผู้มุ่งหวังสินค้าอาหารสด · เกรด A/B';
   titleBlock.append(kicker, title);
   const number = document.createElement('span');
   number.className = 'directory-count';
@@ -217,7 +272,7 @@ function createDirectoryPage(pageRecords, pageIndex, pageCount, allList) {
   const label = document.createElement('span');
   label.textContent = groupNames.join(' · ');
   const total = document.createElement('span');
-  total.textContent = `${pageRecords.length} รายการ · เรียงตามหมวดและระยะ`;
+  total.textContent = `${pageRecords.length} รายการ · เรียง A ก่อน B แล้วตามระยะ`;
   context.append(label, total);
 
   const list = document.createElement('div');
@@ -230,18 +285,23 @@ function createDirectoryPage(pageRecords, pageIndex, pageCount, allList) {
     idx.textContent = String(pageIndex * PAGE_SIZE + localIndex + 1).padStart(3, '0');
     const name = document.createElement('strong');
     name.className = 'directory-name';
-    name.textContent = displayName(record);
-    name.title = displayName(record);
+    const grade = document.createElement('span');
+    grade.className = `directory-grade grade-${record.grade}`;
+    grade.textContent = `${record.grade} ${record.stars}`;
+    const nameText = document.createTextNode(` ${displayName(record)}`);
+    name.append(grade, nameText);
+    name.title = `${record.grade} ${record.stars} · ${displayName(record)} · ${record.priorityReason}`;
     const distance = document.createElement('span');
     distance.className = 'directory-distance';
     distance.textContent = distanceLabel(record.distanceMeters);
     const kind = document.createElement('span');
     kind.className = 'directory-type';
     const phone = record.tags.phone || record.tags['contact:phone'];
-    kind.textContent = `${GROUP_MAP.get(record.group).label} · ${detailType(record.tags)}`;
+    const schoolSize = record.tags.students ? ` · นักเรียน ${Number(record.tags.students).toLocaleString('th-TH')}` : '';
+    kind.textContent = `${GROUP_MAP.get(record.group).label} · ${detailType(record.tags)}${schoolSize}`;
     const contact = document.createElement('span');
     contact.className = 'directory-phone';
-    contact.textContent = phone ? `โทร ${phone}` : 'โทร: ไม่มีข้อมูลในแหล่งสาธารณะ';
+    contact.textContent = phone ? `โทร ${phone}` : 'โทร: ไม่มีข้อมูลสาธารณะ';
     item.append(idx, name, distance, kind, contact);
     list.append(item);
   });
@@ -249,7 +309,7 @@ function createDirectoryPage(pageRecords, pageIndex, pageCount, allList) {
   const foot = document.createElement('footer');
   foot.className = 'directory-foot';
   const source = document.createElement('span');
-  source.textContent = 'ข้อมูลสาธารณะ OpenStreetMap · ตรวจสอบชื่อ/เบอร์โทรและสถานะก่อนเข้าพบ';
+  source.textContent = 'ข้อมูลสาธารณะ OSM + BMA Schools (31 ก.ค. 2024) · เกรดเป็น heuristic';
   const allCount = document.createElement('span');
   allCount.textContent = `${allList.length.toLocaleString('th-TH')} จุดในตัวกรอง`;
   foot.append(source, allCount);
@@ -258,7 +318,8 @@ function createDirectoryPage(pageRecords, pageIndex, pageCount, allList) {
 }
 
 function renderDirectories() {
-  const list = currentRecords().sort((a, b) => GROUPS.findIndex(([id]) => id === a.group) - GROUPS.findIndex(([id]) => id === b.group) || a.distanceMeters - b.distanceMeters || displayName(a).localeCompare(displayName(b), 'th'));
+  const list = dedupeCloseNamedTargets(currentRecords().filter((record) => record.grade === 'A' || record.grade === 'B'))
+    .sort((a, b) => (a.grade === b.grade ? 0 : a.grade === 'A' ? -1 : 1) || GROUPS.findIndex(([id]) => id === a.group) - GROUPS.findIndex(([id]) => id === b.group) || a.distanceMeters - b.distanceMeters || displayName(a).localeCompare(displayName(b), 'th'));
   const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const container = document.getElementById('directories');
   container.replaceChildren();
@@ -294,17 +355,42 @@ async function printMode(mode) {
 async function loadBoard() {
   const state = document.getElementById('load-state');
   try {
-    const response = await fetch('../data/prospects.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error(`โหลดชุดข้อมูลไม่ได้ (${response.status})`);
-    const snapshot = await response.json();
-    records = (snapshot.elements || []).map((element) => {
+    const [osmResponse, schoolResponse] = await Promise.all([
+      fetch('../data/prospects.json', { cache: 'no-cache' }),
+      fetch('../data/bma-school-prospects.json', { cache: 'no-cache' })
+    ]);
+    if (!osmResponse.ok) throw new Error(`โหลดชุดข้อมูล OSM ไม่ได้ (${osmResponse.status})`);
+    if (!schoolResponse.ok) throw new Error(`โหลดข้อมูลโรงเรียน กทม. ไม่ได้ (${schoolResponse.status})`);
+    const [snapshot, schoolSnapshot] = await Promise.all([osmResponse.json(), schoolResponse.json()]);
+    const osmRecords = (snapshot.elements || []).map((element) => {
       const tags = element.tags || {};
       const lat = Number.isFinite(element.lat) ? element.lat : element.center?.lat;
       const lon = Number.isFinite(element.lon) ? element.lon : element.center?.lon;
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-      return { ...element, tags, lat, lon, distanceMeters: distanceMeters(lat, lon), group: groupOf(tags) };
+      const name = tags.name || tags['name:th'] || tags.brand || tags.operator || '';
+      const priority = prospectGrade(tags, name, tags.source_type || '');
+      return { ...element, tags, lat, lon, distanceMeters: distanceMeters(lat, lon), group: groupOf(tags), ...priority, priorityReason: priority.reason, source: 'OpenStreetMap' };
     }).filter((record) => record && record.distanceMeters <= RADIUS);
-    records = [...new Map(records.map((record) => [`${record.type}/${record.id}`, record])).values()];
+    const schoolRecords = (schoolSnapshot.elements || []).map((school) => {
+      const tags = {
+        name: school.name,
+        amenity: 'school',
+        source_type: 'BMA school',
+        school_type: school.schoolType || 'โรงเรียน กทม.',
+        phone: school.phone || '',
+        website: school.website || '',
+        'addr:full': school.address || '',
+        students: school.students || '',
+        teachers: school.staff || '',
+        classrooms: school.classrooms || ''
+      };
+      const lat = Number(school.lat);
+      const lon = Number(school.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      const priority = prospectGrade(tags, school.name, 'BMA school');
+      return { type: 'bma-school', id: school.id, tags, lat, lon, distanceMeters: distanceMeters(lat, lon), group: 'education', ...priority, priorityReason: priority.reason, source: 'BMA Schools' };
+    }).filter((record) => record && record.distanceMeters <= RADIUS);
+    records = [...new Map([...osmRecords, ...schoolRecords].map((record) => [`${record.type}/${record.id}`, record])).values()];
     const selector = document.getElementById('group-filter');
     for (const [id, label] of GROUPS.map(([groupId, groupLabel]) => [groupId, groupLabel])) {
       const option = document.createElement('option');
@@ -322,7 +408,7 @@ async function loadBoard() {
       if (areaMap) areaMap.invalidateSize({ pan: false });
     });
     const fetchedAt = snapshot.fetchedAt ? new Date(snapshot.fetchedAt) : new Date();
-    document.getElementById('source-date').textContent = `ข้อมูล OSM ดึงเมื่อ ${fetchedAt.toLocaleDateString('th-TH', { dateStyle: 'medium' })}`;
+    document.getElementById('source-date').textContent = `OSM ${fetchedAt.toLocaleDateString('th-TH', { dateStyle: 'medium' })} · BMA ${schoolSnapshot.sourceDate || 'ไม่ระบุวันที่'}`;
     renderDirectories();
     state.hidden = true;
   } catch (error) {

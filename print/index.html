@@ -15,39 +15,39 @@
       <label>เลือกกลุ่มรายชื่อ
         <select id="group-filter"><option value="all">ทุกกลุ่ม</option></select>
       </label>
-      <button type="button" class="button button-light" id="print-map">พิมพ์แผนที่ A3</button>
-      <button type="button" class="button button-light" id="print-list">พิมพ์บัญชีรายชื่อ</button>
-      <button type="button" class="button button-primary" id="print-all">พิมพ์ทั้งชุด · A3 + A4</button>
+      <button type="button" class="button button-light" id="print-map">พิมพ์แผนที่เป้าหมาย A3</button>
+      <button type="button" class="button button-light" id="print-list">พิมพ์รายชื่อ A/B</button>
+      <button type="button" class="button button-primary" id="print-all">พิมพ์ชุดเป้าหมาย A/B</button>
     </div>
   </nav>
   <main id="print-document">
     <section class="map-page page" aria-labelledby="map-title">
       <header class="page-head">
-        <div><p class="kicker">LOTUS B2B · FIELD SALES ATLAS</p><h1 id="map-title">แผนที่ร้านค้าและสถานประกอบการรอบสาขา</h1><p class="subtitle">Lotus’s สุขาภิบาล 3 · รัศมี 5 กิโลเมตร · ข้อมูลสถานที่สาธารณะสำหรับวางแผนเข้าพบ</p></div>
+        <div><p class="kicker">LOTUS B2B · PRIORITY SALES ATLAS</p><h1 id="map-title">แผนที่ผู้มุ่งหวังสินค้าอาหารสดรอบสาขา</h1><p class="subtitle">Lotus’s สุขาภิบาล 3 · รัศมี 5 กม. · แสดงเป้าหมายเกรด A/B สำหรับจัดลำดับลงพื้นที่</p></div>
         <div class="stamp"><span>รัศมี</span><strong>5 กม.</strong><small>ระยะเส้นตรง</small></div>
       </header>
       <div class="map-summary">
-        <div class="summary-cell"><span>สถานที่ในพื้นที่</span><strong id="total-count">—</strong></div>
-        <div class="summary-cell"><span>ร้านอาหาร / เครื่องดื่ม</span><strong id="food-count">—</strong></div>
-        <div class="summary-cell"><span>ร้านค้า / ค้าปลีก</span><strong id="retail-count">—</strong></div>
-        <div class="summary-cell"><span>หน่วยงาน / สถาบัน</span><strong id="institution-count">—</strong></div>
-        <div class="summary-cell"><span>ที่พัก / คอนโด</span><strong id="stay-count">—</strong></div>
+        <div class="summary-cell"><span>เป้าหมาย A/B</span><strong id="total-count">—</strong></div>
+        <div class="summary-cell"><span>เกรด A · ★★★</span><strong id="food-count">—</strong></div>
+        <div class="summary-cell"><span>เกรด B · ★★</span><strong id="retail-count">—</strong></div>
+        <div class="summary-cell"><span>ร้านอาหาร / เครื่องดื่ม</span><strong id="institution-count">—</strong></div>
+        <div class="summary-cell"><span>ค้าปลีกอาหาร</span><strong id="stay-count">—</strong></div>
       </div>
       <div class="map-layout">
         <aside class="map-rail map-left-rail">
-          <section class="rail-block"><h2>กลุ่มสถานที่</h2><ul id="legend" class="legend"></ul></section>
+          <section class="rail-block"><h2>หมวดเป้าหมาย A/B</h2><ul id="legend" class="legend"></ul></section>
           <section class="rail-block nearby-block"><h2>ใกล้สาขาที่สุด</h2><ol id="nearest-places" class="nearest-places"></ol></section>
-          <p class="map-note">สีหมุดแยกตามหมวด · ตัวเลขรายชื่ออ้างอิงตารางหน้าถัดไป</p>
+          <p class="map-note">A ★★★ = ร้านอาหาร/ค้าปลีกอาหาร · B ★★ = โรงเรียน/สุขภาพ/ที่พัก · ยืนยันผู้ซื้อก่อนเสนอขาย</p>
         </aside>
         <div class="map-frame"><div id="area-map" aria-label="แผนที่สถานที่เป้าหมายในรัศมีห้ากิโลเมตร"></div><span class="map-scale">วงแหวนแสดงระยะ 5 กม. จาก Lotus’s สุขาภิบาล 3</span></div>
         <aside class="map-rail map-right-rail">
-          <section class="rail-block competitor-block"><h2>เครือข่ายที่พบ</h2><p class="rail-note">นับแท็กแบรนด์/ผู้ดำเนินการใน OSM</p><ul id="competitors" class="competitors"></ul></section>
+          <section class="rail-block competitor-block"><h2>แท็กเครือข่ายในรายชื่อ</h2><p class="rail-note">พบจากข้อมูล OSM เท่านั้น ไม่ใช่จำนวนสาขาครบถ้วน</p><ul id="competitors" class="competitors"></ul></section>
           <section class="rail-block distance-block"><h2>จำนวนตามระยะ</h2><ul id="distance-bands" class="distance-bands"></ul></section>
-          <section class="rail-block print-key"><h2>วิธีอ่านแผนที่</h2><p>จุดสีคือสถานที่ในข้อมูลสาธารณะ เส้นวงกลมคือรัศมี 5 กม. ระยะในบัญชีรายชื่อวัดจากเส้นตรงถึงพิกัดจุด</p></section>
-          <p class="map-note">ลิงก์ Google Maps สำหรับนำทางอยู่ในหน้าเว็บและ CRM</p>
+          <section class="rail-block print-key"><h2>เกณฑ์จัดเกรด</h2><p>A ★★★ ร้านอาหาร/ค้าปลีกอาหารที่มีแนวโน้มใช้วัตถุดิบสดโดยตรง<br>B ★★ สถาบันหรือที่พักที่อาจจัดซื้อเป็นรอบ<br>คะแนนเป็นการจัดลำดับจากประเภทธุรกิจ ไม่ใช่การยืนยันยอดซื้อ</p></section>
+          <p class="map-note">ระยะเป็นเส้นตรง · แผนที่นำทาง Google Maps เปิดจาก CRM · ตรวจชื่อ/พิกัดก่อนเข้าพบ</p>
         </aside>
       </div>
-      <footer class="page-foot"><span>ศูนย์กลาง 13.807364, 100.7250354</span><span id="source-date">กำลังอ่านวันที่ข้อมูล…</span><span>แผนที่ OpenStreetMap · © OpenStreetMap contributors · ODbL</span></footer>
+      <footer class="page-foot"><span>ศูนย์กลาง 13.807364, 100.7250354</span><span id="source-date">กำลังอ่านวันที่ข้อมูล…</span><span>OSM © contributors · ODbL · BMA Schools (2024-07-31)</span></footer>
     </section>
     <section class="directory-wrap" id="directories" aria-label="บัญชีรายชื่อสถานที่"></section>
   </main>
