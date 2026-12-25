@@ -2,15 +2,21 @@
 
 ระบบค้นหาร้านค้าและธุรกิจสำหรับทีมขาย B2B รอบ Lotus’s สุขาภิบาล 3 รัศมี 10 กม.
 
-## เปิดใช้งาน
+## เปิดหน้าแผนที่และรายชื่อร้าน
 
-หลัง GitHub Pages deploy เสร็จ เปิด `https://waranyutrkm.github.io/lotus-b2b-sukhapiban3/` หรือส่งลิงก์นี้ให้ทีมได้เลย ไม่ต้องตั้งโดเมนหรือ API key
+เปิด [Lotus B2B Prospecting](https://waranyutrkm.github.io/lotus-b2b-sukhapiban3/b2b-prospects/) ได้เลย ไม่ต้องตั้งโดเมนหรือ API key หน้านี้ใช้แสดงรายชื่อร้านตั้งต้นจาก OpenStreetMap, ตารางค้นหา/กรอง, หมุดแผนที่ และลิงก์นำทาง Google Maps
 
-หน้าเว็บแสดงข้อมูลสำรองจาก OpenStreetMap ที่รวมร้านและจุดธุรกิจรอบสาขา ณ วันที่สร้าง snapshot รวมทั้งสิ้น 3,150 OSM features (จุดที่มีพิกัดและอยู่ในรัศมี 10 กม. 3,126 รายการ) ค้นหาและกรองในตารางได้ แสดงหมุดบนแผนที่ ดาวน์โหลดรายชื่อร้าน CSV และเปิดนำทางด้วย Google Maps ได้ บันทึก lead พร้อมข้อมูลผู้ตัดสินใจซื้อ ซัพพลายเออร์ ปริมาณ/ความถี่จัดซื้อ งบและข้อกำหนดส่งของ เลือกหมวดและ SKU จาก Fresh Picks ใส่ pipeline/ศักยภาพ lead และ checklist ก่อนจบการเข้าพบ จากนั้นส่งออกข้อมูล lead เป็น CSV ได้
+## ฐานข้อมูลและล็อกอินของทีม Sale
 
-บันทึก lead ที่กรอกในหน้าเว็บจะอยู่ใน browser ของอุปกรณ์นั้นผ่าน IndexedDB/localStorage เท่านั้น และยังไม่ซิงก์ข้ามทีม ส่งต่อรายการติดตามด้วยปุ่ม “ส่งออก lead CSV”
+ข้อมูล CRM อยู่ใน [Google Sheets · Lotus B2B Sales CRM](https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit) ผู้ใช้ต้องลงชื่อเข้าใช้ Google และได้รับสิทธิ์จากเจ้าของไฟล์ก่อน ข้อมูลลูกค้าและบันทึกงานขายไม่เก็บใน browser หรือ repo สาธารณะ
 
-## อัปเดตข้อมูล OSM
+ชีตมีร้าน 3,150 รายการจากชุดข้อมูล OSM พร้อมข้อมูลเท่าที่แหล่งข้อมูลมี และช่อง Sale สำหรับผู้ตัดสินใจซื้อ เบอร์ติดต่อ LINE สินค้าที่สนใจ ซัพพลายเออร์ ความถี่/ปริมาณ/งบซื้อ ปัญหาลูกค้า วันติดตาม งานถัดไป checklist และบันทึกเข้าพบ
+
+คอลัมน์สถานะเข้าพบมี dropdown: ยังไม่เข้าร้าน, เข้าร้านแล้ว, พบผู้ตัดสินใจแล้ว, นัดติดตาม, ปฏิเสธ/ไม่สนใจ, ปิดร้าน/เข้าไม่ได้ คอลัมน์สมาชิก Makro และ Lotus แยกกัน โดยเลือกได้: ยังไม่ทราบ, เป็นสมาชิก, ไม่เป็นสมาชิก ส่วนสถานะขายและศักยภาพ lead มี dropdown เช่นกัน
+
+ชีตเริ่มต้นเป็น private เฉพาะเจ้าของไฟล์ หากต้องการให้ทีมใช้ ให้ Share เฉพาะอีเมล Google ของ Sale ที่ได้รับอนุญาต และกำหนดสิทธิ์ตามงาน ห้ามเปิด Anyone with the link เพราะมีข้อมูลติดต่อและเงื่อนไขซื้อขาย
+
+## อัปเดต snapshot OpenStreetMap
 
 ใช้ Node.js 18 ขึ้นไป:
 
@@ -18,8 +24,8 @@
 node scripts/update-snapshot.mjs
 ```
 
-จากนั้น commit และ push `data/prospects.json` ไปยัง repo นี้ เพื่อให้ GitHub Pages deploy snapshot ใหม่
+จากนั้น commit และ push `data/prospects.json` ไปยัง repo นี้ เพื่อให้ GitHub Pages deploy snapshot ใหม่ ข้อมูล OSM public นี้ไม่รวมข้อมูล CRM จาก Google Sheets
 
 ## แหล่งข้อมูลและเครดิต
 
-ข้อมูลร้านและแผนที่ใช้ OpenStreetMap contributors, © OpenStreetMap contributors, licensed under the Open Database License (ODbL). ดู [เครดิตและเงื่อนไข](https://www.openstreetmap.org/copyright). Google Maps ใช้เป็นลิงก์นำทางเท่านั้น
+ข้อมูลร้านและแผนที่ตั้งต้นใช้ OpenStreetMap contributors, © OpenStreetMap contributors, licensed under the Open Database License (ODbL). ดู [เครดิตและเงื่อนไข](https://www.openstreetmap.org/copyright). Google Maps ใช้เป็นลิงก์นำทางเท่านั้น

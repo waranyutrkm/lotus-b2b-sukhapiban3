@@ -1,5 +1,4 @@
 const STORE_KEY = 'lotus-b2b-local-v2';
-const LEADS_KEY = 'lotus-b2b-field-leads-v2';
 const DB_NAME = 'lotus-b2b-prospects';
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
 const RADIUS_METERS = 10000;
@@ -246,7 +245,7 @@ function createTableRow(record, index) {
   const note = document.createElement('button');
   note.type = 'button';
   note.className = 'table-note-button';
-  note.textContent = 'บันทึก';
+  note.textContent = 'บันทึกใน CRM';
   note.addEventListener('click', () => openLead(record));
   noteCell.append(note);
   row.append(name, type, distance, phone, address, cuisine, hours, websiteCell, mapCell, noteCell);
@@ -299,7 +298,7 @@ function renderBusinesses() {
     return categoryOk && (!query || searchable.includes(query));
   });
   byId('result-count').textContent = String(businesses.length);
-  byId('loaded-count').textContent = `แสดง ${Math.min(visibleLimit, filtered.length).toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} ร้านที่ตรงตัวกรอง · บันทึกครบใน local database`;
+  byId('loaded-count').textContent = `แสดง ${Math.min(visibleLimit, filtered.length).toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} ร้านที่ตรงตัวกรอง · ข้อมูลร้านจาก OSM พร้อมใช้งาน`;
   const list = byId('results');
   list.replaceChildren();
   const table = byId('table-results');
@@ -395,141 +394,10 @@ async function loadBusinesses({ refresh = false } = {}) {
   }
 }
 
-function readLeads() {
-  try { return JSON.parse(localStorage.getItem(LEADS_KEY) || '[]'); } catch { return []; }
-}
-
 function openLead(record) {
-  byId('lead-form').reset();
-  byId('place-id').value = record.key;
-  byId('selected-place').textContent = `${labelFor(record)} · ${categoryLabel(record)} · ${formatDistance(record.distanceMeters)}`;
-  const existing = readLeads().find((lead) => lead.sourceKey === record.key);
-  if (existing) {
-    for (const [key, value] of Object.entries(existing)) {
-      const controls = byId('lead-form').querySelectorAll(`[name="${CSS.escape(key)}"]`);
-      if (!controls.length) continue;
-      if (controls[0].type === 'checkbox') {
-        if (typeof value === 'boolean') {
-          controls[0].checked = value;
-          continue;
-        }
-        const values = Array.isArray(value) ? value : value ? [value] : [];
-        controls.forEach((control) => { control.checked = values.includes(control.value); });
-      } else controls[0].value = value ?? '';
-    }
-  }
+  byId('selected-place').textContent = `${labelFor(record)} · ${categoryLabel(record)} · ${formatDistance(record.distanceMeters)} · รหัส ${record.key}`;
   byId('lead-panel').hidden = false;
-  if (!existing) byId('lead-name').value = labelFor(record);
-  byId('lead-panel').querySelector('h2').textContent = existing ? 'แก้ไขข้อมูลขาย' : 'บันทึกข้อมูลขาย';
-  byId('lead-name').focus();
   byId('lead-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function saveLead(event) {
-  event.preventDefault();
-  const key = byId('place-id').value;
-  const leads = readLeads();
-  const formData = new FormData(byId('lead-form'));
-  const record = Object.fromEntries(formData.entries());
-  record.interests = formData.getAll('interests');
-  record.products = formData.getAll('products');
-  record.checklist = formData.getAll('checklist');
-  record.followupPermission = formData.get('followupPermission') === 'yes';
-  const index = leads.findIndex((lead) => lead.sourceKey === key);
-  const previous = index >= 0 ? leads[index] : null;
-  const lead = {
-    ...record,
-    id: previous?.id || crypto.randomUUID(),
-    sourceKey: key,
-    name: byId('lead-name').value.trim(),
-    businessType: byId('lead-type').value,
-    contactName: byId('contact-name').value.trim(),
-    phone: byId('contact-phone').value.trim(),
-    notes: byId('lead-notes').value.trim(),
-    createdAt: previous?.createdAt || new Date().toISOString(),
-    updatedAt: new Date().toISOString()
-  };
-  if (index >= 0) leads[index] = lead;
-  else leads.unshift(lead);
-  localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
-  byId('save-status').textContent = previous ? 'อัปเดต lead ใน browser เครื่องนี้แล้ว' : 'บันทึก lead ใน browser เครื่องนี้แล้ว';
-  renderSaved();
-  setTimeout(() => { byId('lead-panel').hidden = true; }, 650);
-}
-
-function renderSaved() {
-  const leads = readLeads();
-  byId('saved-count').textContent = String(leads.length);
-  const list = byId('saved-leads');
-  list.replaceChildren();
-  if (!leads.length) {
-    const empty = document.createElement('p');
-    empty.className = 'saved-empty';
-    empty.textContent = 'ยังไม่มีบันทึกติดตาม · กด “เพิ่มบันทึกขาย” ที่ร้านด้านบน';
-    list.append(empty);
-    return;
-  }
-  for (const lead of leads) {
-    const item = document.createElement('article');
-    item.className = 'saved-item';
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.className = 'edit-button';
-    edit.textContent = 'แก้ไข';
-    edit.addEventListener('click', () => {
-      const record = businesses.find((place) => place.key === lead.sourceKey);
-      if (record) openLead(record);
-    });
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'delete-button';
-    remove.textContent = 'ลบ';
-    remove.addEventListener('click', () => {
-      localStorage.setItem(LEADS_KEY, JSON.stringify(readLeads().filter((entry) => entry.id !== lead.id)));
-      renderSaved();
-    });
-    const title = document.createElement('strong');
-    title.textContent = lead.name;
-    const meta = document.createElement('p');
-    meta.textContent = `${lead.businessType} · ${lead.stage} · ศักยภาพ ${lead.potential || 'ยังไม่ประเมิน'} · checklist ${lead.checklist?.length || 0}/6 · บันทึก ${new Date(lead.updatedAt || lead.createdAt).toLocaleDateString('th-TH')}`;
-    item.append(remove, edit, title, meta);
-    for (const value of [lead.contactName, lead.contactRole, lead.phone, lead.contactChannel,
-      lead.branchCount ? `สาขา: ${lead.branchCount}` : '',
-      lead.dailyVolume ? `ลูกค้า/ออเดอร์ต่อวัน: ${lead.dailyVolume}` : '',
-      lead.bestVisitTime ? `เวลาเข้าพบ: ${lead.bestVisitTime}` : '',
-      lead.interests?.length ? `สนใจ: ${lead.interests.join(', ')}` : '',
-      lead.products?.length ? `SKU: ${lead.products.join(', ')}` : '',
-      lead.currentSupplier ? `ซื้อจาก: ${lead.currentSupplier}` : '',
-      lead.purchaseVolume ? `ปริมาณ: ${lead.purchaseVolume}` : '',
-      lead.nextFollowup ? `ติดตาม: ${lead.nextFollowup} · ${lead.nextAction || ''}` : lead.nextAction,
-      lead.notes]) {
-      if (!value) continue;
-      const line = document.createElement('p');
-      line.textContent = value;
-      item.append(line);
-    }
-    list.append(item);
-  }
-}
-
-function exportLeadsCsv() {
-  const leads = readLeads();
-  const headers = ['ร้าน', 'ประเภทกิจการ', 'สถานะขาย', 'ศักยภาพ', 'จำนวนสาขา', 'ลูกค้าหรือออเดอร์ต่อวัน',
-    'ผู้ติดต่อ', 'ตำแหน่ง', 'โทรศัพท์', 'ช่องทางติดต่อ', 'เวลาที่สะดวกเข้าพบ', 'ยินยอมให้ติดตาม',
-    'ซัพพลายเออร์ปัจจุบัน', 'ความถี่สั่ง', 'ปริมาณซื้อ', 'งบซื้อ', 'วันและเวลารับของ', 'ข้อกำหนดสินค้า/ขนส่ง',
-    'หมวดสินค้าที่สนใจ', 'SKU ที่สนใจ', 'ปัญหาที่ลูกค้าแจ้ง', 'งานถัดไป', 'วันติดตาม', 'ผู้รับผิดชอบ',
-    'Checklist ที่ทำแล้ว', 'บันทึกเข้าพบ', 'OSM key', 'สร้างเมื่อ', 'อัปเดตเมื่อ'];
-  const fields = ['name', 'businessType', 'stage', 'potential', 'branchCount', 'dailyVolume',
-    'contactName', 'contactRole', 'phone', 'contactChannel', 'bestVisitTime', 'followupPermission',
-    'currentSupplier', 'orderFrequency', 'purchaseVolume', 'purchaseBudget', 'deliveryWindow', 'deliveryRequirements',
-    'interests', 'products', 'painPoint', 'nextAction', 'nextFollowup', 'salesOwner', 'checklist', 'notes', 'sourceKey', 'createdAt', 'updatedAt'];
-  const quote = (value) => `"${String(Array.isArray(value) ? value.join(' | ') : value ?? '').replaceAll('"', '""')}"`;
-  const csv = `\uFEFF${[headers, ...leads.map((lead) => fields.map((field) => lead[field]))].map((row) => row.map(quote).join(',')).join('\r\n')}`;
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  link.download = 'lotus-sukhapiban3-sales-leads.csv';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 async function initialise() {
@@ -566,11 +434,8 @@ async function initialise() {
       });
     });
   }
-  byId('lead-form').addEventListener('submit', saveLead);
-  byId('export-leads').addEventListener('click', exportLeadsCsv);
   byId('close-lead').addEventListener('click', () => { byId('lead-panel').hidden = true; });
   initialiseMap();
-  renderSaved();
 
   if (window.location.protocol === 'file:') {
     status('หน้านี้เปิดด้วย file:// จึงเรียก API เพื่อดึงข้อมูลไม่ได้ · เปิดผ่าน local preview server', true);
