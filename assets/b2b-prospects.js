@@ -87,11 +87,11 @@ function labelFor(record) {
 function categoryFor(record) {
   const tags = record.tags;
   if (tags.shop) return 'shop';
-  if (tags.amenity) return 'food';
+  if (['restaurant', 'cafe', 'fast_food', 'food_court', 'bar', 'pub', 'ice_cream', 'canteen', 'marketplace'].includes(tags.amenity)) return 'food';
   if (tags.tourism) return 'stay';
   if (tags.craft) return 'craft';
   if (tags.leisure || tags.sport || tags.club) return 'leisure';
-  if (tags.office || tags.healthcare || tags.emergency) return 'services';
+  if (tags.office || tags.healthcare || tags.emergency || tags.amenity) return 'services';
   return 'other';
 }
 
@@ -105,7 +105,10 @@ function categoryLabel(record) {
     supermarket: 'ซูเปอร์มาร์เก็ต', convenience: 'ร้านสะดวกซื้อ', restaurant_supply: 'อุปกรณ์ร้านอาหาร',
     doctors: 'คลินิก/แพทย์', dentist: 'ทันตแพทย์', pharmacy: 'ร้านยา', veterinary: 'สัตวแพทย์',
     company: 'บริษัท', government: 'หน่วยงานรัฐ', financial: 'การเงิน', insurance: 'ประกัน',
-    fitness_centre: 'ฟิตเนส', sports_centre: 'ศูนย์กีฬา', pitch: 'สนามกีฬา', playground: 'สนามเด็กเล่น'
+    fitness_centre: 'ฟิตเนส', sports_centre: 'ศูนย์กีฬา', pitch: 'สนามกีฬา', playground: 'สนามเด็กเล่น',
+    bank: 'ธนาคาร', hospital: 'โรงพยาบาล', clinic: 'คลินิก', parking: 'ที่จอดรถ', post_office: 'ไปรษณีย์',
+    bus_station: 'สถานีรถโดยสาร', ferry_terminal: 'ท่าเรือ', school: 'โรงเรียน', college: 'วิทยาลัย',
+    fuel: 'สถานีบริการน้ำมัน', park: 'สวนสาธารณะ', attraction: 'แหล่งท่องเที่ยว', townhall: 'หน่วยงานรัฐ'
   };
   return names[value] || value.replaceAll('_', ' ');
 }
@@ -214,6 +217,24 @@ function createTableRow(record, index) {
   phone.textContent = record.tags.phone || record.tags['contact:phone'] || '—';
   const address = document.createElement('td');
   address.textContent = addressFor(record) || '—';
+  const cuisine = document.createElement('td');
+  cuisine.textContent = record.tags.cuisine?.replaceAll(';', ', ') || record.tags.brand || '—';
+  const hours = document.createElement('td');
+  hours.textContent = record.tags.opening_hours || '—';
+  const websiteCell = document.createElement('td');
+  const websiteValue = record.tags.website || record.tags['contact:website'];
+  if (websiteValue) {
+    try {
+      const url = new URL(websiteValue.startsWith('http') ? websiteValue : `https://${websiteValue}`);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('bad protocol');
+      const website = document.createElement('a');
+      website.href = url.href;
+      website.target = '_blank';
+      website.rel = 'noopener noreferrer';
+      website.textContent = 'เว็บไซต์ ↗';
+      websiteCell.append(website);
+    } catch { websiteCell.textContent = websiteValue; }
+  } else websiteCell.textContent = '—';
   const mapCell = document.createElement('td');
   const map = document.createElement('a');
   map.href = mapsUrl(record);
@@ -228,7 +249,7 @@ function createTableRow(record, index) {
   note.textContent = 'บันทึก';
   note.addEventListener('click', () => openLead(record));
   noteCell.append(note);
-  row.append(name, type, distance, phone, address, mapCell, noteCell);
+  row.append(name, type, distance, phone, address, cuisine, hours, websiteCell, mapCell, noteCell);
   return row;
 }
 
@@ -295,7 +316,7 @@ function renderBusinesses() {
     list.append(empty);
     const emptyRow = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.colSpan = 7;
+    cell.colSpan = 10;
     cell.textContent = empty.textContent;
     emptyRow.append(cell);
     table.append(emptyRow);
@@ -382,8 +403,24 @@ function openLead(record) {
   byId('lead-form').reset();
   byId('place-id').value = record.key;
   byId('selected-place').textContent = `${labelFor(record)} · ${categoryLabel(record)} · ${formatDistance(record.distanceMeters)}`;
+  const existing = readLeads().find((lead) => lead.sourceKey === record.key);
+  if (existing) {
+    for (const [key, value] of Object.entries(existing)) {
+      const controls = byId('lead-form').querySelectorAll(`[name="${CSS.escape(key)}"]`);
+      if (!controls.length) continue;
+      if (controls[0].type === 'checkbox') {
+        if (typeof value === 'boolean') {
+          controls[0].checked = value;
+          continue;
+        }
+        const values = Array.isArray(value) ? value : value ? [value] : [];
+        controls.forEach((control) => { control.checked = values.includes(control.value); });
+      } else controls[0].value = value ?? '';
+    }
+  }
   byId('lead-panel').hidden = false;
-  byId('lead-name').value = labelFor(record);
+  if (!existing) byId('lead-name').value = labelFor(record);
+  byId('lead-panel').querySelector('h2').textContent = existing ? 'แก้ไขข้อมูลขาย' : 'บันทึกข้อมูลขาย';
   byId('lead-name').focus();
   byId('lead-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -392,23 +429,30 @@ function saveLead(event) {
   event.preventDefault();
   const key = byId('place-id').value;
   const leads = readLeads();
-  if (leads.some((lead) => lead.sourceKey === key)) {
-    byId('save-status').textContent = 'มีบันทึกติดตามร้านนี้อยู่แล้ว';
-    return;
-  }
-  leads.unshift({
-    id: crypto.randomUUID(),
+  const formData = new FormData(byId('lead-form'));
+  const record = Object.fromEntries(formData.entries());
+  record.interests = formData.getAll('interests');
+  record.products = formData.getAll('products');
+  record.checklist = formData.getAll('checklist');
+  record.followupPermission = formData.get('followupPermission') === 'yes';
+  const index = leads.findIndex((lead) => lead.sourceKey === key);
+  const previous = index >= 0 ? leads[index] : null;
+  const lead = {
+    ...record,
+    id: previous?.id || crypto.randomUUID(),
     sourceKey: key,
     name: byId('lead-name').value.trim(),
     businessType: byId('lead-type').value,
     contactName: byId('contact-name').value.trim(),
     phone: byId('contact-phone').value.trim(),
     notes: byId('lead-notes').value.trim(),
-    stage: 'พบรายชื่อ',
-    createdAt: new Date().toISOString()
-  });
+    createdAt: previous?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  if (index >= 0) leads[index] = lead;
+  else leads.unshift(lead);
   localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
-  byId('save-status').textContent = 'บันทึกสถานะติดตามในเครื่องแล้ว';
+  byId('save-status').textContent = previous ? 'อัปเดต lead ใน browser เครื่องนี้แล้ว' : 'บันทึก lead ใน browser เครื่องนี้แล้ว';
   renderSaved();
   setTimeout(() => { byId('lead-panel').hidden = true; }, 650);
 }
@@ -428,6 +472,14 @@ function renderSaved() {
   for (const lead of leads) {
     const item = document.createElement('article');
     item.className = 'saved-item';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'edit-button';
+    edit.textContent = 'แก้ไข';
+    edit.addEventListener('click', () => {
+      const record = businesses.find((place) => place.key === lead.sourceKey);
+      if (record) openLead(record);
+    });
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'delete-button';
@@ -439,9 +491,15 @@ function renderSaved() {
     const title = document.createElement('strong');
     title.textContent = lead.name;
     const meta = document.createElement('p');
-    meta.textContent = `${lead.businessType} · ${lead.stage} · ${new Date(lead.createdAt).toLocaleDateString('th-TH')}`;
-    item.append(remove, title, meta);
-    for (const value of [lead.contactName, lead.phone, lead.notes]) {
+    meta.textContent = `${lead.businessType} · ${lead.stage} · ศักยภาพ ${lead.potential || 'ยังไม่ประเมิน'} · checklist ${lead.checklist?.length || 0}/6 · บันทึก ${new Date(lead.updatedAt || lead.createdAt).toLocaleDateString('th-TH')}`;
+    item.append(remove, edit, title, meta);
+    for (const value of [lead.contactName, lead.contactRole, lead.phone, lead.contactChannel,
+      lead.interests?.length ? `สนใจ: ${lead.interests.join(', ')}` : '',
+      lead.products?.length ? `SKU: ${lead.products.join(', ')}` : '',
+      lead.currentSupplier ? `ซื้อจาก: ${lead.currentSupplier}` : '',
+      lead.purchaseVolume ? `ปริมาณ: ${lead.purchaseVolume}` : '',
+      lead.nextFollowup ? `ติดตาม: ${lead.nextFollowup} · ${lead.nextAction || ''}` : lead.nextAction,
+      lead.notes]) {
       if (!value) continue;
       const line = document.createElement('p');
       line.textContent = value;
@@ -449,6 +507,23 @@ function renderSaved() {
     }
     list.append(item);
   }
+}
+
+function exportLeadsCsv() {
+  const leads = readLeads();
+  const headers = ['ร้าน', 'ประเภทกิจการ', 'สถานะขาย', 'ศักยภาพ', 'ผู้ติดต่อ', 'ตำแหน่ง', 'โทรศัพท์', 'ช่องทาง',
+    'หมวดสินค้าที่สนใจ', 'SKU ที่สนใจ', 'ซัพพลายเออร์ปัจจุบัน', 'ความถี่สั่ง', 'ปริมาณซื้อ', 'งบซื้อ', 'ข้อกำหนดส่งของ',
+    'ปัญหาที่ลูกค้าแจ้ง', 'งานถัดไป', 'วันติดตาม', 'ผู้รับผิดชอบ', 'ยินยอมให้ติดตาม', 'Checklist ที่ทำแล้ว', 'บันทึกเข้าพบ', 'สร้างเมื่อ', 'อัปเดตเมื่อ'];
+  const fields = ['name', 'businessType', 'stage', 'potential', 'contactName', 'contactRole', 'phone', 'contactChannel',
+    'interests', 'products', 'currentSupplier', 'orderFrequency', 'purchaseVolume', 'purchaseBudget', 'deliveryRequirements',
+    'painPoint', 'nextAction', 'nextFollowup', 'salesOwner', 'followupPermission', 'checklist', 'notes', 'createdAt', 'updatedAt'];
+  const quote = (value) => `"${String(Array.isArray(value) ? value.join(' | ') : value ?? '').replaceAll('"', '""')}"`;
+  const csv = `\uFEFF${[headers, ...leads.map((lead) => fields.map((field) => lead[field]))].map((row) => row.map(quote).join(',')).join('\r\n')}`;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  link.download = 'lotus-sukhapiban3-sales-leads.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 async function initialise() {
@@ -486,6 +561,7 @@ async function initialise() {
     });
   }
   byId('lead-form').addEventListener('submit', saveLead);
+  byId('export-leads').addEventListener('click', exportLeadsCsv);
   byId('close-lead').addEventListener('click', () => { byId('lead-panel').hidden = true; });
   initialiseMap();
   renderSaved();

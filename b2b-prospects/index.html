@@ -22,7 +22,7 @@
         <h1>ค้นหาร้านรอบสาขา</h1>
         <p class="subhead">ดึงรายชื่อร้านค้า ร้านอาหาร และธุรกิจทั้งหมดในรัศมี 10 กม. เพื่อให้ทีมขายวางแผนเข้าพบลูกค้า</p>
       </div>
-      <a class="back-link" href="https://fresh-lotuss-sukhapiban3.lifeandplaystudio.com/fresh-picks/">ดูสินค้า Fresh Picks ↗</a>
+      <a class="back-link" href="/fresh-picks/">ดูสินค้า Fresh Picks ↗</a>
     </section>
 
     <section class="search-panel" aria-label="ข้อมูลการค้นหาร้าน">
@@ -42,33 +42,67 @@
       <section class="results-panel">
         <div class="results-heading"><div><p class="eyebrow">10 KM · LOCAL OSM DATA</p><h2>ร้านในพื้นที่</h2></div><span id="result-count" class="count-pill">0</span></div>
         <p id="status" class="status" role="status" aria-live="polite">กำลังดึงรายชื่อร้านในพื้นที่…</p>
-        <div class="list-tools"><label class="search-input-wrap"><span>⌕</span><input id="filter-text" type="search" placeholder="ค้นหาชื่อหรือข้อมูลร้าน…" aria-label="ค้นหาร้านในรายการ"></label><select id="category-filter" aria-label="กรองประเภทร้าน"><option value="all">ทุกประเภทร้าน</option><option value="food">ร้านอาหาร/เครื่องดื่ม</option><option value="shop">ร้านค้า</option><option value="stay">ที่พัก</option><option value="craft">งานช่าง/ผู้ผลิต</option><option value="services">บริการ/สำนักงาน/สุขภาพ</option><option value="leisure">กีฬา/นันทนาการ</option></select></div>
+        <div class="list-tools"><label class="search-input-wrap"><span>⌕</span><input id="filter-text" type="search" placeholder="ค้นหาชื่อหรือข้อมูลร้าน…" aria-label="ค้นหาร้านในรายการ"></label><select id="category-filter" aria-label="กรองประเภทร้าน"><option value="all">ทุกประเภทร้าน</option><option value="food">ร้านอาหาร/เครื่องดื่ม</option><option value="shop">ร้านค้า</option><option value="stay">ที่พัก</option><option value="craft">งานช่าง/ผู้ผลิต</option><option value="services">บริการ/สุขภาพ/หน่วยงาน</option><option value="leisure">กีฬา/นันทนาการ</option></select></div>
         <div class="view-switch" role="group" aria-label="รูปแบบรายการ"><button type="button" class="view-button active" data-view="table" aria-pressed="true">ตาราง</button><button type="button" class="view-button" data-view="cards" aria-pressed="false">การ์ด</button><button type="button" class="export-button" id="export-csv">ดาวน์โหลด CSV</button></div>
         <p id="loaded-count" class="loaded-count"></p>
-        <div id="table-wrap" class="table-wrap"><table><thead><tr><th>ชื่อร้าน</th><th>ประเภท</th><th>ระยะ</th><th>เบอร์โทร</th><th>ที่อยู่</th><th>แผนที่</th><th>บันทึก</th></tr></thead><tbody id="table-results"></tbody></table><button id="table-more" class="load-more" type="button" hidden></button></div>
+        <div id="table-wrap" class="table-wrap"><table><thead><tr><th>ชื่อร้าน</th><th>ประเภท</th><th>ระยะ</th><th>เบอร์โทร</th><th>ที่อยู่</th><th>เมนู/แบรนด์</th><th>เวลาเปิด</th><th>เว็บไซต์</th><th>แผนที่</th><th>บันทึก</th></tr></thead><tbody id="table-results"></tbody></table><button id="table-more" class="load-more" type="button" hidden></button></div>
         <div id="results" class="results-list"></div>
       </section>
     </section>
 
     <section class="lead-panel" id="lead-panel" hidden>
-      <div class="lead-heading"><div><p class="eyebrow">FIELD NOTE</p><h2>เพิ่มร้านที่ต้องสำรวจ</h2></div><button class="close-button" id="close-lead" type="button" aria-label="ปิด">×</button></div>
+      <div class="lead-heading"><div><p class="eyebrow">FIELD SALES CRM</p><h2>บันทึกข้อมูลขาย</h2></div><button class="close-button" id="close-lead" type="button" aria-label="ปิด">×</button></div>
       <p class="selected-place" id="selected-place"></p>
-      <p class="form-hint">ข้อมูลจาก OpenStreetMap จะถูกเก็บไว้ครบในรายการร้าน ส่วนข้อมูลติดต่อและการขายให้ทีมกรอกเพิ่มเอง</p>
+      <p class="form-hint">ข้อมูลจาก OpenStreetMap แสดงเป็นข้อมูลตั้งต้น โปรดตรวจหน้าร้านและบันทึกข้อมูลจัดซื้อที่ลูกค้าแจ้งเอง · บันทึกอยู่ใน browser เครื่องนี้</p>
       <form id="lead-form">
         <input type="hidden" id="place-id">
-        <div class="form-grid">
-          <label>ชื่อร้านที่ตรวจสอบแล้ว <span>*</span><input id="lead-name" required maxlength="120" placeholder="พิมพ์ชื่อร้านจากป้ายหน้าร้าน"></label>
-          <label>ประเภทกิจการ<select id="lead-type"><option>ร้านอาหารตามสั่ง</option><option>ร้านอาหาร</option><option>คาเฟ่</option><option>โรงแรม</option><option>ครัวกลาง/แคเทอริง</option><option>ร้านค้าปลีก</option><option>อื่น ๆ</option></select></label>
-          <label>ชื่อผู้ติดต่อ<input id="contact-name" maxlength="100" placeholder="ถ้าทราบ"></label>
-          <label>เบอร์ติดต่อ<input id="contact-phone" type="tel" maxlength="40" placeholder="ถ้าทราบ"></label>
-          <label class="wide">บันทึกจากการสำรวจ<textarea id="lead-notes" maxlength="1000" rows="3" placeholder="เมนูหลัก ความต้องการวัตถุดิบ ช่วงเวลาที่เหมาะเข้าพบ ฯลฯ"></textarea></label>
-        </div>
+        <section class="sales-form-section"><h3>1 · ยืนยันข้อมูลร้าน</h3><div class="form-grid">
+          <label>ชื่อร้านบนป้าย <span>*</span><input id="lead-name" name="name" required maxlength="120" placeholder="ชื่อจริงหน้าร้าน"></label>
+          <label>รูปแบบกิจการ<select id="lead-type" name="businessType"><option>ยังไม่ระบุ</option><option>ร้านอาหารตามสั่ง</option><option>ร้านอาหาร</option><option>คาเฟ่/เบเกอรี่</option><option>โรงแรม/ที่พัก</option><option>ครัวกลาง/แคเทอริง</option><option>ร้านค้าปลีก</option><option>โรงอาหาร/โรงเรียน</option><option>ร้านอาหารหลายสาขา</option><option>อื่น ๆ</option></select></label>
+          <label>สาขาทั้งหมดที่ทราบ<input name="branchCount" inputmode="numeric" placeholder="จำนวนสาขา"></label>
+          <label>จำนวนลูกค้าหรือออเดอร์ต่อวัน<input name="dailyVolume" placeholder="เช่น 80 จาน / 25 ออเดอร์"></label>
+        </div></section>
+        <section class="sales-form-section"><h3>2 · ผู้ซื้อและช่องทางติดต่อ</h3><div class="form-grid">
+          <label>ผู้ตัดสินใจซื้อ<input id="contact-name" name="contactName" maxlength="100" placeholder="เจ้าของร้าน / เชฟ / ฝ่ายจัดซื้อ"></label>
+          <label>ตำแหน่ง / หน้าที่<input name="contactRole" placeholder="เจ้าของร้าน, เชฟ, จัดซื้อ"></label>
+          <label>เบอร์โทร<input id="contact-phone" name="phone" type="tel" maxlength="40"></label>
+          <label>LINE / ช่องทางอื่น<input name="contactChannel" placeholder="LINE ID, Facebook หรือช่องทางติดต่อ"></label>
+          <label>เวลาที่สะดวกเข้าพบ<input name="bestVisitTime" placeholder="เช่น 14:00–16:00 หลังมื้อเที่ยง"></label>
+          <label class="check-field"><input name="followupPermission" type="checkbox" value="yes"> ลูกค้ายินยอมให้ติดต่อกลับ</label>
+        </div></section>
+        <section class="sales-form-section"><h3>3 · ความต้องการจัดซื้อ</h3><div class="form-grid">
+          <label>ซัพพลายเออร์ปัจจุบัน<input name="currentSupplier" placeholder="ซื้อจากใคร / ตลาดไหน"></label>
+          <label>ความถี่ในการสั่ง<input name="orderFrequency" placeholder="ทุกวัน / สัปดาห์ละ 3 ครั้ง"></label>
+          <label>ปริมาณซื้อโดยประมาณ<input name="purchaseVolume" placeholder="เช่น หมู 20 กก./สัปดาห์"></label>
+          <label>งบจัดซื้อโดยประมาณ<input name="purchaseBudget" placeholder="บาท/สัปดาห์ หรือ บาท/เดือน"></label>
+          <label>วันและเวลารับสินค้า<input name="deliveryWindow" placeholder="วันส่งของและช่วงเวลารับ"></label>
+          <label>ข้อกำหนดสินค้า/ขนส่ง<input name="deliveryRequirements" placeholder="แช่เย็น, ตัดแต่ง, แบ่งแพ็ก, เครดิต"></label>
+          <fieldset class="wide interest-field"><legend>สินค้าที่สนใจจาก Fresh Picks</legend><div class="choice-grid">
+            <label><input name="interests" type="checkbox" value="เนื้อหมู">เนื้อหมู</label><label><input name="interests" type="checkbox" value="เนื้อไก่">เนื้อไก่</label><label><input name="interests" type="checkbox" value="ปลา/อาหารทะเล">ปลา/อาหารทะเล</label><label><input name="interests" type="checkbox" value="ผัก">ผัก</label><label><input name="interests" type="checkbox" value="ผลไม้">ผลไม้</label><label><input name="interests" type="checkbox" value="ไข่/นม/ของแห้ง">ไข่/นม/ของแห้ง</label>
+          </div></fieldset>
+          <details class="wide product-picker"><summary>ระบุ SKU จาก Fresh Picks ที่ลูกค้าสนใจ</summary><div class="product-checks"><strong>เนื้อสัตว์</strong>
+            <label><input name="products" type="checkbox" value="ซีพี แซลมอนแอตแลนติกนอร์เวย์สด">ซีพี แซลมอนแอตแลนติกนอร์เวย์สด</label><label><input name="products" type="checkbox" value="ซีพี หมูบดปนมัน 30%">ซีพี หมูบดปนมัน 30%</label><label><input name="products" type="checkbox" value="ซีพี มันแข็งติดหนัง TT">ซีพี มันแข็งติดหนัง TT</label><label><input name="products" type="checkbox" value="ซีพี อกไก่">ซีพี อกไก่</label><label><input name="products" type="checkbox" value="ซีพี สันในแต่ง">ซีพี สันในแต่ง</label><label><input name="products" type="checkbox" value="ซีพี ขาหมูเผาหั่นท่อน">ซีพี ขาหมูเผาหั่นท่อน</label><label><input name="products" type="checkbox" value="ซีพี ปีกกลางไก่">ซีพี ปีกกลางไก่</label><label><input name="products" type="checkbox" value="ซีพี สันคอแต่งชิ้น">ซีพี สันคอแต่งชิ้น</label><label><input name="products" type="checkbox" value="ซีพี ขาหมูเผาเลาะกระดูก">ซีพี ขาหมูเผาเลาะกระดูก</label><label><input name="products" type="checkbox" value="ซีพี ซี่โครงแข็งตัดเส้น">ซีพี ซี่โครงแข็งตัดเส้น</label>
+            <strong>ผลไม้</strong><label><input name="products" type="checkbox" value="แอปเปิลเอนวี่ 3 ลูกแพ็ก">แอปเปิลเอนวี่ 3 ลูกแพ็ก</label><label><input name="products" type="checkbox" value="สตรอว์เบอร์รี่นำเข้า แพ็คละ">สตรอว์เบอร์รี่นำเข้า แพ็คละ</label><label><input name="products" type="checkbox" value="แอปเปิลเอนวี่ 4 ลูก แพ็คละ">แอปเปิลเอนวี่ 4 ลูก แพ็คละ</label><label><input name="products" type="checkbox" value="บลูเบอร์รี่สด 125 ก. แพ็คละ">บลูเบอร์รี่สด 125 ก. แพ็คละ</label><label><input name="products" type="checkbox" value="แอปเปิลพิงค์เลดี้ 8 ลูก แพ็คละ">แอปเปิลพิงค์เลดี้ 8 ลูก แพ็คละ</label><label><input name="products" type="checkbox" value="องุ่นแดงไร้เมล็ด 700 ก. แพ็คละ">องุ่นแดงไร้เมล็ด 700 ก. แพ็คละ</label><label><input name="products" type="checkbox" value="แอปเปิลเอนวี่ 5 ลูก แพ็คละ">แอปเปิลเอนวี่ 5 ลูก แพ็คละ</label><label><input name="products" type="checkbox" value="บลูเบอร์รี่นำเข้า 125 ก. แพ็คละ">บลูเบอร์รี่นำเข้า 125 ก. แพ็คละ</label><label><input name="products" type="checkbox" value="องุ่นแดงไร้เมล็ดคัดพิเศษ แพ็คละ">องุ่นแดงไร้เมล็ดคัดพิเศษ แพ็คละ</label><label><input name="products" type="checkbox" value="ส้มเนเวล 1 กก.">ส้มเนเวล 1 กก.</label>
+          </div></details>
+          <label class="wide">ปัญหาที่อยากให้ช่วยแก้<input name="painPoint" placeholder="ราคาไม่คงที่, ของขาด, คุณภาพไม่สม่ำเสมอ, ส่งไม่ตรงเวลา"></label>
+        </div></section>
+        <section class="sales-form-section"><h3>4 · ผลการขายและขั้นตอนถัดไป</h3><div class="form-grid">
+          <label>สถานะขาย<select id="lead-stage" name="stage"><option>พบรายชื่อ</option><option>ยังไม่ได้เข้าพบ</option><option>เข้าพบแล้ว</option><option>พบผู้ตัดสินใจแล้ว</option><option>กำลังเก็บความต้องการ</option><option>ส่งตัวอย่าง/ใบเสนอราคา</option><option>เจรจาเงื่อนไข</option><option>ลูกค้าเริ่มสั่งซื้อ</option><option>พักติดตาม</option><option>ไม่สนใจ/ปิด lead</option></select></label>
+          <label>ศักยภาพ lead<select name="potential"><option value="ยังไม่ประเมิน">ยังไม่ประเมิน</option><option value="สูง">สูง</option><option value="กลาง">กลาง</option><option value="ต่ำ">ต่ำ</option></select></label>
+          <label>ผู้รับผิดชอบ<input name="salesOwner" placeholder="ชื่อ sale"></label>
+          <label>วันที่ติดตามครั้งถัดไป<input name="nextFollowup" type="date"></label>
+          <label class="wide">สิ่งที่ต้องทำครั้งถัดไป<input name="nextAction" placeholder="โทรหาเชฟ, ส่งราคาหมูบด, นัดเอาตัวอย่างไปให้"></label>
+          <label class="wide">บันทึกจากการเข้าพบ<textarea id="lead-notes" name="notes" maxlength="1500" rows="3" placeholder="ความต้องการสินค้า ราคาเป้าหมาย ข้อโต้แย้ง และสิ่งที่ลูกค้าตกลง"></textarea></label>
+        </div></section>
+        <section class="sales-form-section"><h3>Checklist ก่อนจบการเข้าพบ</h3><div class="choice-grid checklist-grid">
+          <label><input name="checklist" type="checkbox" value="ยืนยันชื่อและเวลาเปิดร้าน">ยืนยันชื่อและเวลาเปิดร้าน</label><label><input name="checklist" type="checkbox" value="พบหรือได้นัดผู้ตัดสินใจซื้อ">พบ/ได้นัดผู้ตัดสินใจซื้อ</label><label><input name="checklist" type="checkbox" value="รู้รายการและปริมาณซื้อ">รู้รายการและปริมาณซื้อ</label><label><input name="checklist" type="checkbox" value="รู้ซัพพลายเออร์และวันรับของ">รู้ซัพพลายเออร์และวันรับของ</label><label><input name="checklist" type="checkbox" value="เลือกสินค้าที่จะเสนอจาก Fresh Picks">เลือกสินค้าที่จะเสนอจาก Fresh Picks</label><label><input name="checklist" type="checkbox" value="ตกลงงานและวันติดตามถัดไป">ตกลงงานและวันติดตามถัดไป</label>
+        </div></section>
         <div class="form-actions"><span id="save-status" role="status"></span><button type="submit" class="save-button">บันทึก lead ในเครื่องนี้</button></div>
       </form>
     </section>
 
     <section class="saved-panel">
-      <div class="results-heading"><div><p class="eyebrow">MY FIELD LIST</p><h2>รายการติดตามของฉัน</h2></div><span id="saved-count" class="count-pill">0</span></div>
+      <div class="results-heading"><div><p class="eyebrow">MY FIELD LIST</p><h2>รายการติดตามของฉัน</h2></div><div class="saved-actions"><span id="saved-count" class="count-pill">0</span><button class="export-button" id="export-leads" type="button">ส่งออก lead CSV</button></div></div>
       <p class="form-hint">รายชื่อจาก OSM อยู่ในรายการร้านด้านบน ส่วนนี้เก็บสถานะและบันทึกการติดตามในเครื่องนี้</p>
       <div id="saved-leads" class="saved-list"></div>
     </section>
