@@ -1,6 +1,6 @@
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
 const RADIUS = 5000;
-const PAGE_SIZE = 22;
+const PAGE_SIZE = 16;
 const GROUPS = window.ProspectCategories.categories.map(({ id, label, color }) => [id, label, color]);
 const GROUP_MAP = window.ProspectCategories.byId;
 const GRADE_MAP = {
@@ -263,7 +263,7 @@ function createDirectoryPage(pageRecords, pageIndex, pageCount, allList) {
   const label = document.createElement('span');
   label.textContent = groupNames.join(' · ');
   const total = document.createElement('span');
-  total.textContent = `${pageRecords.length} รายการ · ร้านมีชื่อบนแผนที่ก่อน Local ทั่วไป`;
+  total.textContent = `${pageRecords.length} รายการ · แสดงชื่อที่พบในข้อมูลแผนที่ให้มากที่สุด`;
   context.append(label, total);
 
   const list = document.createElement('div');
