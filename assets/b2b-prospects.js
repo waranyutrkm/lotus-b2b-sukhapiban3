@@ -80,7 +80,7 @@ function normaliseElement(element, fetchedAt) {
 
 function labelFor(record) {
   const tags = record.tags;
-  return tags.name || tags['name:th'] || tags.brand || tags.operator || tags.shop || tags.amenity || tags.tourism || tags.craft || `ร้านไม่มีชื่อ · ${record.osmType}/${record.osmId}`;
+  return tags['name:th'] || tags.name || tags['name:en'] || tags.official_name || tags.alt_name || tags.loc_name || tags.short_name || tags.brand || tags.operator || tags.shop || tags.amenity || tags.tourism || tags.craft || `ร้านไม่มีชื่อ · ${record.osmType}/${record.osmId}`;
 }
 
 function categoryFor(record) {

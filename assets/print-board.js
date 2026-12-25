@@ -1,6 +1,6 @@
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
 const RADIUS = 5000;
-const PAGE_SIZE = 40;
+const PAGE_SIZE = 24;
 const GROUPS = window.ProspectCategories.categories.map(({ id, label, color }) => [id, label, color]);
 const GROUP_MAP = window.ProspectCategories.byId;
 const GRADE_MAP = {
@@ -35,7 +35,35 @@ function distanceMeters(lat, lon) {
 
 function displayName(record) {
   const tags = record.tags;
-  return tags.name || tags['name:th'] || tags.brand || tags.operator || tags.shop || tags.amenity || tags.tourism || tags.office || tags.building || `ไม่มีชื่อ · ${record.type}/${record.id}`;
+  const named = [tags['name:th'], tags.name, tags['name:en'], tags.official_name, tags.loc_name, tags.alt_name, tags.short_name, tags.brand, tags.operator]
+    .find((value) => typeof value === 'string' && value.trim());
+  return named || `ไม่ระบุชื่อกิจการ · ${detailType(tags)}`;
+}
+
+function alternativeNames(record) {
+  const tags = record.tags;
+  const primary = displayName(record).normalize('NFKC').toLocaleLowerCase('th');
+  const fields = [
+    ['ชื่อในแผนที่', tags.name],
+    ['อังกฤษ', tags['name:en']],
+    ['ทางการ', tags.official_name],
+    ['ชื่ออื่น', tags.alt_name],
+    ['ท้องถิ่น', tags.loc_name],
+    ['ชื่อย่อ', tags.short_name],
+    ['ชื่อเดิม', tags.old_name],
+    ['แบรนด์', tags.brand],
+    ['ผู้ดำเนินการ', tags.operator]
+  ];
+  const seen = new Set([primary]);
+  return fields.filter(([, value]) => typeof value === 'string' && value.trim())
+    .map(([label, value]) => [label, value.trim()])
+    .filter(([, value]) => {
+      const normalized = value.normalize('NFKC').toLocaleLowerCase('th');
+      if (seen.has(normalized)) return false;
+      seen.add(normalized);
+      return true;
+    })
+    .map(([label, value]) => `${label}: ${value}`);
 }
 
 function prospectGrade(tags, name, sourceType = '') {
@@ -75,8 +103,16 @@ function dedupeCloseNamedTargets(list) {
   const result = [];
   const sorted = [...list].sort((a, b) => Number(Boolean(b.tags.phone || b.tags['contact:phone'])) - Number(Boolean(a.tags.phone || a.tags['contact:phone'])));
   for (const record of sorted) {
-    const normalized = normalizeName(displayName(record));
-    const duplicate = result.find((existing) => normalizeName(displayName(existing)) === normalized && distanceBetween(existing, record) <= 35);
+    const sourceName = [record.tags['name:th'], record.tags.name, record.tags['name:en'], record.tags.official_name, record.tags.alt_name, record.tags.loc_name, record.tags.short_name, record.tags.brand, record.tags.operator].find((value) => typeof value === 'string' && value.trim());
+    if (!sourceName) {
+      result.push(record);
+      continue;
+    }
+    const normalized = normalizeName(sourceName);
+    const duplicate = result.find((existing) => {
+      const existingName = [existing.tags['name:th'], existing.tags.name, existing.tags['name:en'], existing.tags.official_name, existing.tags.alt_name, existing.tags.loc_name, existing.tags.short_name, existing.tags.brand, existing.tags.operator].find((value) => typeof value === 'string' && value.trim());
+      return existingName && normalizeName(existingName) === normalized && distanceBetween(existing, record) <= 35;
+    });
     if (!duplicate) result.push(record);
   }
   return result;
@@ -239,24 +275,31 @@ function createDirectoryPage(pageRecords, pageIndex, pageCount, allList) {
     idx.textContent = String(pageIndex * PAGE_SIZE + localIndex + 1).padStart(3, '0');
     const name = document.createElement('strong');
     name.className = 'directory-name';
+    name.textContent = displayName(record);
     const grade = document.createElement('span');
     grade.className = `directory-grade grade-${record.grade}`;
     grade.textContent = `${record.grade} ${record.stars}`;
-    const nameText = document.createTextNode(` ${displayName(record)}`);
-    name.append(grade, nameText);
-    name.title = `${record.grade} ${record.stars} · ${displayName(record)} · ${record.priorityReason}`;
     const distance = document.createElement('span');
     distance.className = 'directory-distance';
     distance.textContent = distanceLabel(record.distanceMeters);
+    const priority = document.createElement('span');
+    priority.className = 'directory-priority';
+    priority.append(grade, distance);
+    name.title = [displayName(record), ...alternativeNames(record), record.priorityReason].filter(Boolean).join(' · ');
+    const aliases = document.createElement('span');
+    aliases.className = 'directory-alias';
+    aliases.textContent = alternativeNames(record).join(' · ');
+    aliases.title = aliases.textContent;
     const kind = document.createElement('span');
     kind.className = 'directory-type';
     const phone = record.tags.phone || record.tags['contact:phone'];
+    const website = record.tags.website || record.tags['contact:website'] || record.tags.url;
     const schoolSize = record.tags.students ? ` · นักเรียน ${Number(record.tags.students).toLocaleString('th-TH')}` : '';
     kind.textContent = `${GROUP_MAP.get(record.group).label} · ${detailType(record.tags)}${schoolSize}`;
     const contact = document.createElement('span');
     contact.className = 'directory-phone';
-    contact.textContent = phone ? `โทร ${phone}` : 'โทร: ไม่มีข้อมูลสาธารณะ';
-    item.append(idx, name, distance, kind, contact);
+    contact.textContent = phone ? `โทร ${phone}` : website ? `เว็บ ${website}` : '';
+    item.append(idx, name, priority, aliases, kind, contact);
     list.append(item);
   });
 
