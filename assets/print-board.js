@@ -1,6 +1,6 @@
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
 const RADIUS = 5000;
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 22;
 const GROUPS = window.ProspectCategories.categories.map(({ id, label, color }) => [id, label, color]);
 const GROUP_MAP = window.ProspectCategories.byId;
 const GRADE_MAP = {
@@ -127,7 +127,8 @@ function detailType(tags) {
     college: 'วิทยาลัย', university: 'มหาวิทยาลัย', hospital: 'โรงพยาบาล', clinic: 'คลินิก', doctors: 'แพทย์',
     dentist: 'ทันตแพทย์', pharmacy: 'ร้านยา', company: 'บริษัท', government: 'หน่วยงานรัฐ', hotel: 'โรงแรม',
     guest_house: 'เกสต์เฮาส์', apartments: 'อาคารชุด', residential: 'ที่พักอาศัย', station: 'สถานี', bma_school: 'โรงเรียน กทม.',
-    fitness_centre: 'ฟิตเนส', sports_centre: 'ศูนย์กีฬา', park: 'สวนสาธารณะ', warehouse: 'คลังสินค้า'
+    fitness_centre: 'ฟิตเนส', sports_centre: 'ศูนย์กีฬา', park: 'สวนสาธารณะ', playground: 'สนามเด็กเล่น', shelter: 'ศาลาพัก', toilets: 'ห้องน้ำสาธารณะ',
+    parking: 'ที่จอดรถ', fuel: 'สถานีบริการน้ำมัน', warehouse: 'คลังสินค้า'
   };
   const rawLabel = labels[raw] || raw.replaceAll('_', ' ');
   const cuisine = tags.cuisine ? ` · ${tags.cuisine.replaceAll(';', ', ')}` : '';
