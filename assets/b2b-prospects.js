@@ -494,6 +494,9 @@ function renderSaved() {
     meta.textContent = `${lead.businessType} · ${lead.stage} · ศักยภาพ ${lead.potential || 'ยังไม่ประเมิน'} · checklist ${lead.checklist?.length || 0}/6 · บันทึก ${new Date(lead.updatedAt || lead.createdAt).toLocaleDateString('th-TH')}`;
     item.append(remove, edit, title, meta);
     for (const value of [lead.contactName, lead.contactRole, lead.phone, lead.contactChannel,
+      lead.branchCount ? `สาขา: ${lead.branchCount}` : '',
+      lead.dailyVolume ? `ลูกค้า/ออเดอร์ต่อวัน: ${lead.dailyVolume}` : '',
+      lead.bestVisitTime ? `เวลาเข้าพบ: ${lead.bestVisitTime}` : '',
       lead.interests?.length ? `สนใจ: ${lead.interests.join(', ')}` : '',
       lead.products?.length ? `SKU: ${lead.products.join(', ')}` : '',
       lead.currentSupplier ? `ซื้อจาก: ${lead.currentSupplier}` : '',
@@ -511,12 +514,15 @@ function renderSaved() {
 
 function exportLeadsCsv() {
   const leads = readLeads();
-  const headers = ['ร้าน', 'ประเภทกิจการ', 'สถานะขาย', 'ศักยภาพ', 'ผู้ติดต่อ', 'ตำแหน่ง', 'โทรศัพท์', 'ช่องทาง',
-    'หมวดสินค้าที่สนใจ', 'SKU ที่สนใจ', 'ซัพพลายเออร์ปัจจุบัน', 'ความถี่สั่ง', 'ปริมาณซื้อ', 'งบซื้อ', 'ข้อกำหนดส่งของ',
-    'ปัญหาที่ลูกค้าแจ้ง', 'งานถัดไป', 'วันติดตาม', 'ผู้รับผิดชอบ', 'ยินยอมให้ติดตาม', 'Checklist ที่ทำแล้ว', 'บันทึกเข้าพบ', 'สร้างเมื่อ', 'อัปเดตเมื่อ'];
-  const fields = ['name', 'businessType', 'stage', 'potential', 'contactName', 'contactRole', 'phone', 'contactChannel',
-    'interests', 'products', 'currentSupplier', 'orderFrequency', 'purchaseVolume', 'purchaseBudget', 'deliveryRequirements',
-    'painPoint', 'nextAction', 'nextFollowup', 'salesOwner', 'followupPermission', 'checklist', 'notes', 'createdAt', 'updatedAt'];
+  const headers = ['ร้าน', 'ประเภทกิจการ', 'สถานะขาย', 'ศักยภาพ', 'จำนวนสาขา', 'ลูกค้าหรือออเดอร์ต่อวัน',
+    'ผู้ติดต่อ', 'ตำแหน่ง', 'โทรศัพท์', 'ช่องทางติดต่อ', 'เวลาที่สะดวกเข้าพบ', 'ยินยอมให้ติดตาม',
+    'ซัพพลายเออร์ปัจจุบัน', 'ความถี่สั่ง', 'ปริมาณซื้อ', 'งบซื้อ', 'วันและเวลารับของ', 'ข้อกำหนดสินค้า/ขนส่ง',
+    'หมวดสินค้าที่สนใจ', 'SKU ที่สนใจ', 'ปัญหาที่ลูกค้าแจ้ง', 'งานถัดไป', 'วันติดตาม', 'ผู้รับผิดชอบ',
+    'Checklist ที่ทำแล้ว', 'บันทึกเข้าพบ', 'OSM key', 'สร้างเมื่อ', 'อัปเดตเมื่อ'];
+  const fields = ['name', 'businessType', 'stage', 'potential', 'branchCount', 'dailyVolume',
+    'contactName', 'contactRole', 'phone', 'contactChannel', 'bestVisitTime', 'followupPermission',
+    'currentSupplier', 'orderFrequency', 'purchaseVolume', 'purchaseBudget', 'deliveryWindow', 'deliveryRequirements',
+    'interests', 'products', 'painPoint', 'nextAction', 'nextFollowup', 'salesOwner', 'checklist', 'notes', 'sourceKey', 'createdAt', 'updatedAt'];
   const quote = (value) => `"${String(Array.isArray(value) ? value.join(' | ') : value ?? '').replaceAll('"', '""')}"`;
   const csv = `\uFEFF${[headers, ...leads.map((lead) => fields.map((field) => lead[field]))].map((row) => row.map(quote).join(',')).join('\r\n')}`;
   const link = document.createElement('a');
