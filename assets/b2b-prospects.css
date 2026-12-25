@@ -10,3 +10,30 @@
 
 .intro-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.sheet-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 16px;border:1px solid #0a746d;border-radius:10px;background:#0a746d;color:#fff;text-decoration:none;font-weight:750;box-shadow:0 5px 14px rgba(10,116,109,.14)}.sheet-link:hover{background:#075a55;color:#fff}.top-sheet-link{min-height:36px;padding:7px 12px;font-size:.82rem;box-shadow:none}.sales-status-summary{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:10px 16px;margin:18px 0 22px;padding:18px;border:1px solid #dce9e6;border-radius:14px;background:#f5faf8}.sales-status-summary strong{color:#174943}.sales-status-summary span{color:#49615d;line-height:1.6}.sheet-primary{margin:4px 0 12px}.notice{line-height:1.65}
 @media(max-width:700px){.top-sheet-link{font-size:0;padding:8px 11px}.top-sheet-link:before{content:'เปิด CRM ↗';font-size:.8rem}.intro-actions{align-items:stretch;flex-direction:column}.intro-actions .sheet-link,.intro-actions .back-link{width:100%}.sales-status-summary{grid-template-columns:1fr;gap:4px}.sales-status-summary span{margin:0 0 8px}}
+
+/* Shared readable type scale for the prospecting and CRM page. */
+:root{--text-caption:12px;--text-detail:13px;--text-body:15px;--text-section:20px}
+html{font-size:16px}
+body{font-size:var(--text-body);line-height:1.55}
+.brand small{font-size:12px}.internal-tag{font-size:13px}.avatar{font-size:13px}
+.intro h1{font-size:34px;line-height:1.22}.subhead{font-size:16px;line-height:1.55}.eyebrow{font-size:12px;letter-spacing:.11em}
+.back-link{font-size:14px}.area-summary strong{font-size:15px;line-height:1.35}.area-summary small{font-size:13px;line-height:1.45}
+.field-group label,.type-choices legend{font-size:13px;line-height:1.4}.field-group select,.form-grid input,.form-grid select,.form-grid textarea{font-size:14px;line-height:1.45}
+.type-choices label{font-size:13px;line-height:1.35}.search-button,.save-button{font-size:14px;min-height:44px}
+.notice{font-size:13px;line-height:1.6}.map-caption{font-size:13px;line-height:1.35}
+.results-panel,.lead-panel,.saved-panel{padding:20px}.results-heading h2,.lead-heading h2{font-size:20px;line-height:1.3}.count-pill{font-size:13px;min-width:32px;height:30px}
+.status{font-size:13px;line-height:1.6}.place-card{padding:14px 0}.place-info h3,.place-card h3{font-size:15px;line-height:1.35}.place-info p,.place-card p{font-size:13px;line-height:1.5}
+.place-number{width:25px;height:25px;font-size:11px}.place-meta{gap:7px}.meta-chip{font-size:11.5px;padding:4px 7px}.place-actions{gap:8px;flex-wrap:wrap}
+.text-button{font-size:12.5px;padding:8px 10px}.selected-place{font-size:15px;line-height:1.45}.form-hint{font-size:12.5px;line-height:1.6}
+.form-grid{gap:14px}.form-grid label{font-size:13px;line-height:1.4}.form-actions span{font-size:12px;line-height:1.5}
+.saved-list{gap:10px}.saved-item{padding:14px}.saved-item strong{font-size:14px}.saved-item p{font-size:12.5px;line-height:1.55}.saved-empty{font-size:13px}.delete-button{font-size:12px}
+.map-error{font-size:14px;line-height:1.65}footer{font-size:12px;line-height:1.5}.map-place-detail p{font-size:13px;line-height:1.5}
+.list-tools{gap:10px;margin:15px 0 10px}.search-input-wrap{height:44px}.search-input-wrap input,.list-tools select{font-size:13px}.list-tools select{padding:0 10px}
+.loaded-count{font-size:11.5px;line-height:1.5}.place-info,.place-info h3{overflow-wrap:anywhere}.more-tags summary{font-size:12px}.more-tags pre{font-size:11px;line-height:1.55}
+.view-switch{gap:8px;margin:10px 0}.view-button{font-size:12.5px;padding:8px 13px}.table-wrap table{font-size:12px}.table-wrap th,.table-wrap td{padding:10px 11px;line-height:1.45}
+.sales-form-section h3{font-size:15px}.sales-form-section label{font-size:12.5px}.interest-field legend{font-size:12px}.choice-grid label{font-size:12px;line-height:1.4}
+.edit-button,.export-button{font-size:12px}.product-picker summary{font-size:12px}.product-checks strong{font-size:12px}.product-checks label{font-size:11.5px;line-height:1.45}
+.sheet-link{font-size:14px}.top-sheet-link{font-size:13px}.sales-status-summary{font-size:14px;line-height:1.55}
+@media(max-width:900px){.intro h1{font-size:31px}.workspace{gap:16px}.results-panel,.lead-panel,.saved-panel{padding:18px}}
+@media(max-width:700px){.top-sheet-link{font-size:0}.top-sheet-link:before{font-size:12px}}
+@media(max-width:480px){.intro h1{font-size:28px}.subhead{font-size:14px}.topbar-right{gap:6px}.top-sheet-link{font-size:0;padding:8px 11px}.top-sheet-link:before{font-size:12px}.results-panel,.lead-panel,.saved-panel{padding:15px}.saved-item{padding:12px}.place-card{padding:13px 0}}
