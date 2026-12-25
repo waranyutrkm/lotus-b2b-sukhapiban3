@@ -1,6 +1,6 @@
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
 const RADIUS = 5000;
-const PAGE_SIZE = 64;
+const PAGE_SIZE = 48;
 const GROUPS = [
   ['food', 'ร้านอาหาร / เครื่องดื่ม', '#d47d39'],
   ['retail', 'ค้าปลีก / ค้าส่ง', '#b84e3f'],
@@ -21,6 +21,9 @@ const GROUP_MAP = new Map(GROUPS.map(([id, label, color]) => [id, { id, label, c
 let records = [];
 let areaMap;
 let markerLayer;
+let radiusArea;
+let mapTileLayer;
+let mapReady = Promise.resolve();
 
 function groupOf(tags) {
   if (tags.government || tags.office === 'government' || ['townhall', 'police', 'fire_station', 'post_office', 'courthouse', 'public_building'].includes(tags.amenity)) return 'government';
@@ -151,10 +154,29 @@ function drawMap(list) {
   if (!window.L) return;
   if (!areaMap) {
     areaMap = L.map('area-map', { scrollWheelZoom: false, zoomControl: false }).setView([CENTER.lat, CENTER.lon], 12);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(areaMap);
+    mapTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
+    mapReady = new Promise((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(fallback);
+        resolve();
+      };
+      const fallback = setTimeout(finish, 12000);
+      mapTileLayer.once('load', finish);
+      mapTileLayer.addTo(areaMap);
+    });
     markerLayer = L.layerGroup().addTo(areaMap);
-    const radiusArea = L.circle([CENTER.lat, CENTER.lon], { radius: RADIUS, color: '#e18844', weight: 1.2, fillColor: '#e18844', fillOpacity: .025 }).addTo(areaMap);
-    L.circleMarker([CENTER.lat, CENTER.lon], { radius: 5, color: '#fff', weight: 1.5, fillColor: '#0b766e', fillOpacity: 1 }).addTo(areaMap).bindTooltip('Lotus’s สุขาภิบาล 3');
+    radiusArea = L.circle([CENTER.lat, CENTER.lon], { radius: RADIUS, color: '#e18844', weight: 1.2, fillColor: '#e18844', fillOpacity: .025 }).addTo(areaMap);
+    L.circleMarker([CENTER.lat, CENTER.lon], { radius: 8, color: '#fff', weight: 2.4, fillColor: '#d93255', fillOpacity: 1 }).addTo(areaMap).bindTooltip('Lotus’s สุขาภิบาล 3');
+    const branchIcon = L.divIcon({
+      className: 'branch-map-icon',
+      html: '<span class="branch-map-label"><b>LOTUS’S</b><small>สุขาภิบาล 3 · จุดศูนย์กลาง</small></span>',
+      iconSize: [142, 37],
+      iconAnchor: [8, 35]
+    });
+    L.marker([CENTER.lat, CENTER.lon], { icon: branchIcon, keyboard: false, interactive: false }).addTo(areaMap);
     L.control.scale({ imperial: false, maxWidth: 65 }).addTo(areaMap);
     areaMap.fitBounds(radiusArea.getBounds(), { padding: [14, 14] });
   }
@@ -216,9 +238,11 @@ function createDirectoryPage(pageRecords, pageIndex, pageCount, allList) {
     const kind = document.createElement('span');
     kind.className = 'directory-type';
     const phone = record.tags.phone || record.tags['contact:phone'];
-    kind.innerHTML = '';
-    kind.textContent = `${GROUP_MAP.get(record.group).label} · ${detailType(record.tags)}${phone ? ` · ${phone}` : ''}`;
-    item.append(idx, name, distance, kind);
+    kind.textContent = `${GROUP_MAP.get(record.group).label} · ${detailType(record.tags)}`;
+    const contact = document.createElement('span');
+    contact.className = 'directory-phone';
+    contact.textContent = phone ? `โทร ${phone}` : 'โทร: ไม่มีข้อมูลในแหล่งสาธารณะ';
+    item.append(idx, name, distance, kind, contact);
     list.append(item);
   });
 
@@ -248,8 +272,22 @@ function renderDirectories() {
 
 async function printMode(mode) {
   document.body.dataset.printMode = mode;
-  if (areaMap) areaMap.invalidateSize();
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  if (mode !== 'list' && areaMap) {
+    document.body.classList.add('print-map-prep');
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    areaMap.invalidateSize({ pan: false });
+    const zoomBefore = areaMap.getZoom();
+    areaMap.fitBounds(radiusArea.getBounds(), { padding: [14, 14], animate: false });
+    if (areaMap.getZoom() !== zoomBefore && mapTileLayer) {
+      await Promise.race([
+        new Promise((resolve) => mapTileLayer.once('load', resolve)),
+        new Promise((resolve) => setTimeout(resolve, 12000))
+      ]);
+    } else {
+      await mapReady;
+    }
+  }
+  await new Promise((resolve) => setTimeout(resolve, 350));
   window.print();
 }
 
@@ -278,7 +316,11 @@ async function loadBoard() {
     document.getElementById('print-map').addEventListener('click', () => printMode('map'));
     document.getElementById('print-list').addEventListener('click', () => printMode('list'));
     document.getElementById('print-all').addEventListener('click', () => printMode('all'));
-    window.addEventListener('afterprint', () => { delete document.body.dataset.printMode; });
+    window.addEventListener('afterprint', () => {
+      delete document.body.dataset.printMode;
+      document.body.classList.remove('print-map-prep');
+      if (areaMap) areaMap.invalidateSize({ pan: false });
+    });
     const fetchedAt = snapshot.fetchedAt ? new Date(snapshot.fetchedAt) : new Date();
     document.getElementById('source-date').textContent = `ข้อมูล OSM ดึงเมื่อ ${fetchedAt.toLocaleDateString('th-TH', { dateStyle: 'medium' })}`;
     renderDirectories();
