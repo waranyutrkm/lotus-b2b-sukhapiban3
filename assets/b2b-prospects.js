@@ -1,7 +1,7 @@
 const STORE_KEY = 'lotus-b2b-local-v2';
 const DB_NAME = 'lotus-b2b-prospects';
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
-const RADIUS_METERS = 10000;
+const RADIUS_METERS = 5000;
 const PAGE_SIZE = 50;
 let dbPromise;
 let businesses = [];
@@ -335,14 +335,14 @@ function renderBusinesses() {
 
 function displayFetchedAt(fetchedAt, count) {
   const formatted = new Date(fetchedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-  status(`บันทึกข้อมูล ${count.toLocaleString('th-TH')} ร้านในรัศมี 10 กม. · อัปเดต ${formatted}`);
+  status(`บันทึกข้อมูล ${count.toLocaleString('th-TH')} ร้านในรัศมี 5 กม. · อัปเดต ${formatted}`);
 }
 
 async function loadBusinesses({ refresh = false } = {}) {
   const button = byId('search-button');
   button.disabled = true;
   button.textContent = 'กำลังดึงข้อมูล…';
-  status('กำลังเรียกข้อมูลร้านทั้งหมดในรัศมี 10 กม. จาก OpenStreetMap…');
+  status('กำลังเรียกข้อมูลร้านทั้งหมดในรัศมี 5 กม. จาก OpenStreetMap…');
   try {
     const apiUrl = new URL('../api/b2b/osm-prospects', window.location.href);
     const response = await fetch(apiUrl, {
@@ -383,7 +383,7 @@ async function loadBusinesses({ refresh = false } = {}) {
       // Use the most recent browser-local cache below when neither live API nor the static snapshot is available.
     }
     const cache = await readCache().catch(() => ({ records: [], meta: null }));
-    businesses = cache.records;
+    businesses = cache.records.filter((record) => record.distanceMeters <= RADIUS_METERS);
     renderBusinesses();
     status(cache.records.length
       ? `อัปเดตจาก OpenStreetMap ไม่สำเร็จ · แสดงข้อมูล local ล่าสุด ${cache.records.length.toLocaleString('th-TH')} ร้าน`
@@ -443,7 +443,7 @@ async function initialise() {
   }
   try {
     const cache = await readCache();
-    businesses = cache.records;
+    businesses = cache.records.filter((record) => record.distanceMeters <= RADIUS_METERS);
     renderBusinesses();
     if (cache.records.length && cache.meta?.fetchedAt) {
       displayFetchedAt(cache.meta.fetchedAt, cache.records.length);

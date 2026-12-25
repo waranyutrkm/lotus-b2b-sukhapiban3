@@ -20,13 +20,13 @@
       <div>
         <p class="eyebrow">B2B FIELD SALES · PROSPECTING</p>
         <h1>ค้นหาร้านรอบสาขา</h1>
-        <p class="subhead">ดึงรายชื่อร้านค้า ร้านอาหาร และธุรกิจทั้งหมดในรัศมี 10 กม. เพื่อให้ทีมขายวางแผนเข้าพบลูกค้า</p>
+        <p class="subhead">ดึงรายชื่อร้านค้า ร้านอาหาร และธุรกิจทั้งหมดในรัศมี 5 กม. เพื่อให้ทีมขายวางแผนเข้าพบลูกค้า</p>
       </div>
       <div class="intro-actions"><a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit" target="_blank" rel="noopener noreferrer">เปิดฐานข้อมูลและบันทึกการขาย ↗</a><a class="back-link" href="/fresh-picks/">ดูสินค้า Fresh Picks ↗</a></div>
     </section>
 
     <section class="search-panel" aria-label="ข้อมูลการค้นหาร้าน">
-      <div class="area-summary"><span class="area-icon">⌖</span><div><strong>ค้นหาร้านทั้งหมดในรัศมี 10 กม.</strong><small>รอบ Lotus’s สุขาภิบาล 3 · ค้นหาอัตโนมัติจากข้อมูล OpenStreetMap</small></div></div>
+      <div class="area-summary"><span class="area-icon">⌖</span><div><strong>ค้นหาร้านทั้งหมดในรัศมี 5 กม.</strong><small>รอบ Lotus’s สุขาภิบาล 3 · ค้นหาอัตโนมัติจากข้อมูล OpenStreetMap</small></div></div>
       <button class="search-button" id="search-button" type="button">↻ อัปเดตข้อมูลร้าน</button>
     </section>
 
@@ -36,11 +36,11 @@
 
     <section class="workspace">
       <div class="map-shell">
-        <div id="area-map" role="application" aria-label="แผนที่ร้านค้าในรัศมี 10 กิโลเมตร"></div>
+        <div id="area-map" role="application" aria-label="แผนที่ร้านค้าในรัศมี 5 กิโลเมตร"></div>
         <a class="map-caption" href="https://www.google.com/maps/search/?api=1&query=13.807364%2C100.7250354" target="_blank" rel="noopener noreferrer">เปิดแผนที่พื้นที่ใน Google Maps ↗</a>
       </div>
       <section class="results-panel">
-        <div class="results-heading"><div><p class="eyebrow">10 KM · LOCAL OSM DATA</p><h2>ร้านในพื้นที่</h2></div><span id="result-count" class="count-pill">0</span></div>
+        <div class="results-heading"><div><p class="eyebrow">5 KM · LOCAL OSM DATA</p><h2>ร้านในพื้นที่</h2></div><span id="result-count" class="count-pill">0</span></div>
         <p id="status" class="status" role="status" aria-live="polite">กำลังดึงรายชื่อร้านในพื้นที่…</p>
         <div class="list-tools"><label class="search-input-wrap"><span>⌕</span><input id="filter-text" type="search" placeholder="ค้นหาชื่อหรือข้อมูลร้าน…" aria-label="ค้นหาร้านในรายการ"></label><select id="category-filter" aria-label="กรองประเภทร้าน"><option value="all">ทุกประเภทร้าน</option><option value="food">ร้านอาหาร/เครื่องดื่ม</option><option value="shop">ร้านค้า</option><option value="stay">ที่พัก</option><option value="craft">งานช่าง/ผู้ผลิต</option><option value="services">บริการ/สุขภาพ/หน่วยงาน</option><option value="leisure">กีฬา/นันทนาการ</option></select></div>
         <div class="view-switch" role="group" aria-label="รูปแบบรายการ"><button type="button" class="view-button active" data-view="table" aria-pressed="true">ตาราง</button><button type="button" class="view-button" data-view="cards" aria-pressed="false">การ์ด</button><button type="button" class="export-button" id="export-csv">ดาวน์โหลด CSV</button></div>
