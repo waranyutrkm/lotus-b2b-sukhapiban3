@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>แผนที่และบัญชีรายชื่อ A4 · Lotus B2B</title>
+  <link rel="stylesheet" href="../assets/print-board.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+  <nav class="toolbar" aria-label="เครื่องมือพิมพ์">
+    <a href="../b2b-prospects/" class="back-link">← กลับแผนที่ค้นหาร้าน</a>
+    <div class="print-controls">
+      <label>เลือกกลุ่มรายชื่อ
+        <select id="group-filter"><option value="all">ทุกกลุ่ม</option></select>
+      </label>
+      <button type="button" class="button button-light" id="print-map">พิมพ์แผนที่ A4</button>
+      <button type="button" class="button button-light" id="print-list">พิมพ์บัญชีรายชื่อ</button>
+      <button type="button" class="button button-primary" id="print-all">พิมพ์ทั้งหมด</button>
+    </div>
+  </nav>
+  <main id="print-document">
+    <section class="map-page page" aria-labelledby="map-title">
+      <header class="page-head">
+        <div><p class="kicker">LOTUS B2B · FIELD SALES ATLAS</p><h1 id="map-title">แผนที่ร้านค้าและสถานประกอบการรอบสาขา</h1><p class="subtitle">Lotus’s สุขาภิบาล 3 · รัศมี 5 กิโลเมตร · ข้อมูลสถานที่สาธารณะสำหรับวางแผนเข้าพบ</p></div>
+        <div class="stamp"><span>รัศมี</span><strong>5 กม.</strong><small>ระยะเส้นตรง</small></div>
+      </header>
+      <div class="map-summary">
+        <div class="summary-cell"><span>สถานที่ในพื้นที่</span><strong id="total-count">—</strong></div>
+        <div class="summary-cell"><span>ร้านอาหาร / เครื่องดื่ม</span><strong id="food-count">—</strong></div>
+        <div class="summary-cell"><span>ร้านค้า / ค้าปลีก</span><strong id="retail-count">—</strong></div>
+        <div class="summary-cell"><span>หน่วยงาน / สถาบัน</span><strong id="institution-count">—</strong></div>
+        <div class="summary-cell"><span>ที่พัก / คอนโด</span><strong id="stay-count">—</strong></div>
+      </div>
+      <div class="map-layout">
+        <div class="map-frame"><div id="area-map" aria-label="แผนที่สถานที่เป้าหมายในรัศมีห้ากิโลเมตร"></div><span class="map-scale">พื้นที่ 5 กม. จาก Lotus’s สุขาภิบาล 3</span></div>
+        <aside class="map-rail">
+          <section class="rail-block"><h2>กลุ่มสถานที่</h2><ul id="legend" class="legend"></ul></section>
+          <section class="rail-block competitor-block"><h2>เครือข่ายที่พบในแผนที่</h2><p class="rail-note">นับจากแท็กแบรนด์/ผู้ดำเนินการใน OSM เท่านั้น</p><ul id="competitors" class="competitors"></ul></section>
+          <section class="rail-block distance-block"><h2>แบ่งตามระยะ</h2><ul id="distance-bands" class="distance-bands"></ul></section>
+          <p class="map-note">ใช้ตารางรายชื่อหน้าถัดไปเพื่อไล่เข้าพบ · กดหรือสแกนลิงก์ Google Maps รายแถวในไฟล์ดิจิทัล</p>
+        </aside>
+      </div>
+      <footer class="page-foot"><span>ศูนย์กลาง 13.807364, 100.7250354</span><span id="source-date">กำลังอ่านวันที่ข้อมูล…</span><span>© OpenStreetMap contributors · ODbL</span></footer>
+    </section>
+    <section class="directory-wrap" id="directories" aria-label="บัญชีรายชื่อสถานที่"></section>
+  </main>
+  <div id="load-state" class="load-state">กำลังจัดทำบัญชีรายชื่อเพื่อพิมพ์…</div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="../assets/print-board.js" defer></script>
+</body>
+</html>

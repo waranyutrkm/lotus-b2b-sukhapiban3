@@ -6,6 +6,8 @@
 
 เปิด [Lotus B2B Prospecting](https://waranyutrkm.github.io/lotus-b2b-sukhapiban3/b2b-prospects/) ได้เลย ไม่ต้องตั้งโดเมนหรือ API key หน้านี้แสดงธุรกิจและสถานที่เป้าหมายจาก OpenStreetMap พร้อมค้นหา/กรองเป็นร้านอาหาร ร้านค้า หน่วยงานรัฐ การศึกษา สุขภาพ สำนักงาน ที่พัก คอนโด ขนส่ง และหมวดอื่น ๆ มีหมุดแผนที่ ตาราง และลิงก์นำทาง Google Maps
 
+สำหรับพิมพ์เป็นชุด A4 ให้เปิด [แผนที่และบัญชีรายชื่อ A4](https://waranyutrkm.github.io/lotus-b2b-sukhapiban3/print/) มีตัวเลือกพิมพ์แผนที่อย่างเดียว รายชื่ออย่างเดียว หรือทั้งชุด รายชื่อเรียงตามกลุ่มธุรกิจและระยะ ข้อมูลพิมพ์มาจาก OSM public snapshot ไม่รวมข้อมูล CRM ส่วนตัวใน Google Sheets
+
 ## ฐานข้อมูลและล็อกอินของทีม Sale
 
 ข้อมูล CRM อยู่ใน [Google Sheets · Lotus B2B Sales CRM](https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit) ผู้ใช้ต้องลงชื่อเข้าใช้ Google และได้รับสิทธิ์จากเจ้าของไฟล์ก่อน ข้อมูลลูกค้าและบันทึกงานขายไม่เก็บใน browser หรือ repo สาธารณะ
