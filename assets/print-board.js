@@ -1,23 +1,8 @@
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
 const RADIUS = 5000;
 const PAGE_SIZE = 40;
-const GROUPS = [
-  ['food', 'ร้านอาหาร / เครื่องดื่ม', '#d47d39'],
-  ['retail', 'ค้าปลีก / ค้าส่ง', '#b84e3f'],
-  ['government', 'หน่วยงานรัฐ', '#314f74'],
-  ['education', 'การศึกษา', '#7a5e9b'],
-  ['health', 'สุขภาพ', '#bd536a'],
-  ['office', 'สำนักงาน / ธุรกิจ', '#397f87'],
-  ['industrial', 'ผลิต / อุตสาหกรรม', '#636b61'],
-  ['lodging', 'โรงแรม / ที่พัก', '#b88736'],
-  ['residential', 'ที่พักอาศัย / คอนโด', '#58806d'],
-  ['commercial', 'พื้นที่พาณิชย์', '#8a7047'],
-  ['transport', 'ขนส่ง', '#687888'],
-  ['community', 'ชุมชน / กีฬา / นันทนาการ', '#528d87'],
-  ['craft', 'ช่าง / ผู้ผลิต', '#aa6840'],
-  ['services', 'บริการ / อื่น ๆ', '#798786']
-];
-const GROUP_MAP = new Map(GROUPS.map(([id, label, color]) => [id, { id, label, color }]));
+const GROUPS = window.ProspectCategories.categories.map(({ id, label, color }) => [id, label, color]);
+const GROUP_MAP = window.ProspectCategories.byId;
 const GRADE_MAP = {
   A: { stars: '★★★', color: '#08745f', label: 'โอกาสตรง · ร้านอาหาร/ค้าปลีกอาหาร' },
   B: { stars: '★★', color: '#c77c25', label: 'สถาบัน/ที่พัก · ตรวจฝ่ายจัดซื้อ' },
@@ -36,20 +21,7 @@ let mapTileLayer;
 let mapReady = Promise.resolve();
 
 function groupOf(tags) {
-  if (tags.government || tags.office === 'government' || ['townhall', 'police', 'fire_station', 'post_office', 'courthouse', 'public_building'].includes(tags.amenity)) return 'government';
-  if (['school', 'kindergarten', 'college', 'university', 'language_school', 'music_school'].includes(tags.amenity) || tags.education) return 'education';
-  if (tags.healthcare || ['hospital', 'clinic', 'doctors', 'dentist', 'pharmacy'].includes(tags.amenity)) return 'health';
-  if (['restaurant', 'cafe', 'fast_food', 'food_court', 'bar', 'pub', 'ice_cream', 'canteen'].includes(tags.amenity) || tags.cuisine) return 'food';
-  if (tags.shop) return 'retail';
-  if (tags.tourism || tags.building === 'hotel') return 'lodging';
-  if (tags.office) return 'office';
-  if (tags.industrial || tags.landuse === 'industrial') return 'industrial';
-  if (['apartments', 'apartment', 'condominium', 'residential', 'dormitory', 'mixed_use'].includes(tags.building) || tags.landuse === 'residential') return 'residential';
-  if (tags.public_transport || ['station', 'halt'].includes(tags.railway)) return 'transport';
-  if (tags.leisure || tags.sport || tags.club) return 'community';
-  if (['retail', 'commercial'].includes(tags.landuse) || ['retail', 'commercial', 'warehouse'].includes(tags.building)) return 'commercial';
-  if (tags.craft) return 'craft';
-  return 'services';
+  return window.ProspectCategories.classify(tags);
 }
 
 function distanceMeters(lat, lon) {
@@ -141,7 +113,7 @@ function populateSummary(list) {
   document.getElementById('food-count').textContent = list.filter((record) => record.grade === 'A').length.toLocaleString('th-TH');
   document.getElementById('retail-count').textContent = list.filter((record) => record.grade === 'B').length.toLocaleString('th-TH');
   document.getElementById('institution-count').textContent = count(['food']).toLocaleString('th-TH');
-  document.getElementById('stay-count').textContent = list.filter((record) => record.grade === 'A' && record.tags.shop).length.toLocaleString('th-TH');
+  document.getElementById('stay-count').textContent = count(['food_retail']).toLocaleString('th-TH');
 
   const legend = document.getElementById('legend');
   legend.replaceChildren();

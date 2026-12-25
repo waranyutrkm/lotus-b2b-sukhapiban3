@@ -84,31 +84,12 @@ function labelFor(record) {
 }
 
 function categoryFor(record) {
-  const tags = record.tags;
-  if (tags.government || tags.office === 'government' || ['townhall', 'police', 'fire_station', 'post_office', 'courthouse', 'public_building'].includes(tags.amenity)) return 'government';
-  if (['school', 'kindergarten', 'college', 'university', 'language_school', 'music_school'].includes(tags.amenity) || tags.education) return 'education';
-  if (tags.healthcare || ['hospital', 'clinic', 'doctors', 'dentist', 'pharmacy'].includes(tags.amenity)) return 'health';
-  if (['restaurant', 'cafe', 'fast_food', 'food_court', 'bar', 'pub', 'ice_cream', 'canteen'].includes(tags.amenity) || tags.cuisine) return 'food';
-  if (tags.shop) return 'retail';
-  if (tags.tourism || tags.building === 'hotel') return 'lodging';
-  if (tags.office) return 'office';
-  if (tags.industrial || tags.landuse === 'industrial') return 'industrial';
-  if (['apartments', 'apartment', 'condominium', 'residential', 'dormitory', 'mixed_use'].includes(tags.building) || tags.landuse === 'residential') return 'residential';
-  if (tags.public_transport || ['station', 'halt'].includes(tags.railway)) return 'transport';
-  if (tags.leisure || tags.sport || tags.club) return 'community';
-  if (['retail', 'commercial'].includes(tags.landuse) || ['retail', 'commercial', 'warehouse'].includes(tags.building)) return 'commercial';
-  if (tags.craft) return 'craft';
-  return 'services';
+  return window.ProspectCategories.classify(record.tags);
 }
 
 function categoryLabel(record) {
   const tags = record.tags;
-  const group = {
-    government: 'หน่วยงานรัฐ', education: 'การศึกษา', health: 'สุขภาพ', food: 'อาหาร/เครื่องดื่ม',
-    retail: 'ค้าปลีก/ค้าส่ง', lodging: 'ที่พัก', office: 'สำนักงาน/ธุรกิจ', industrial: 'ผลิต/อุตสาหกรรม',
-    residential: 'ที่พักอาศัย/คอนโด', transport: 'ขนส่ง', community: 'ชุมชน/กีฬา/นันทนาการ',
-    commercial: 'พื้นที่พาณิชย์', craft: 'ช่าง/ผู้ผลิต', services: 'บริการ/อื่น ๆ'
-  }[categoryFor(record)];
+  const group = window.ProspectCategories.byId.get(categoryFor(record)).label;
   const value = tags.shop || tags.amenity || tags.tourism || tags.craft || tags.office || tags.healthcare || tags.leisure || tags.sport || tags.club || tags.building || tags.landuse || tags.public_transport || tags.industrial;
   const names = {
     restaurant: 'ร้านอาหาร', cafe: 'คาเฟ่', fast_food: 'อาหารจานด่วน', food_court: 'ศูนย์อาหาร',
@@ -416,6 +397,13 @@ function openLead(record) {
 }
 
 async function initialise() {
+  const categorySelect = byId('category-filter');
+  for (const category of window.ProspectCategories.categories) {
+    const option = document.createElement('option');
+    option.value = category.id;
+    option.textContent = category.label;
+    categorySelect.append(option);
+  }
   byId('results').hidden = true;
   byId('table-wrap').hidden = false;
   byId('search-button').addEventListener('click', () => loadBusinesses({ refresh: true }));
