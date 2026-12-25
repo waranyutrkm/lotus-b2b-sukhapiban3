@@ -105,7 +105,8 @@ function categoryLabel(record) {
     residential: 'ที่พักอาศัย', commercial: 'พื้นที่พาณิชย์', industrial: 'โรงงาน/อุตสาหกรรม', station: 'สถานี', kindergarten: 'อนุบาล'
   };
   const detail = value ? (names[value] || value.replaceAll('_', ' ')) : '';
-  return detail && detail !== group ? `${group} · ${detail}` : group;
+  const type = detail && detail !== group ? `${group} · ${detail}` : group;
+  return `${window.ProspectCategories.localSegment(tags).label} · ${type}`;
 }
 
 function formatDistance(meters) {
@@ -289,11 +290,12 @@ function renderBusinesses() {
   const query = byId('filter-text').value.trim().toLocaleLowerCase('th');
   const selectedCategory = byId('category-filter').value;
   filtered = businesses.filter((record) => {
-    const categoryOk = selectedCategory === 'all' || categoryFor(record) === selectedCategory;
+    if (!window.ProspectCategories.isLocalLead(record.tags)) return false;
+    const categoryOk = selectedCategory === 'all' || window.ProspectCategories.localSegment(record.tags).id === selectedCategory;
     const searchable = `${labelFor(record)} ${categoryLabel(record)} ${JSON.stringify(record.tags)}`.toLocaleLowerCase('th');
     return categoryOk && (!query || searchable.includes(query));
   });
-  byId('result-count').textContent = String(businesses.length);
+  byId('result-count').textContent = String(businesses.filter((record) => window.ProspectCategories.isLocalLead(record.tags)).length);
   byId('loaded-count').textContent = `แสดง ${Math.min(visibleLimit, filtered.length).toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} สถานที่ที่ตรงตัวกรอง · ข้อมูลสาธารณะจาก OSM`;
   const list = byId('results');
   list.replaceChildren();
@@ -307,7 +309,7 @@ function renderBusinesses() {
   if (!filtered.length) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.textContent = businesses.length ? 'ไม่พบร้านตามคำค้นหรือตัวกรองนี้' : 'ยังไม่มีข้อมูลร้าน · กดอัปเดตข้อมูลร้านเพื่อค้นหารอบสาขา';
+    empty.textContent = businesses.some((record) => window.ProspectCategories.isLocalLead(record.tags)) ? 'ไม่พบร้าน Local ตามคำค้นหาหรือตัวกรองนี้' : 'ยังไม่พบร้าน Local · กดอัปเดตข้อมูลร้านเพื่อค้นหารอบสาขา';
     list.append(empty);
     const emptyRow = document.createElement('tr');
     const cell = document.createElement('td');
@@ -398,10 +400,10 @@ function openLead(record) {
 
 async function initialise() {
   const categorySelect = byId('category-filter');
-  for (const category of window.ProspectCategories.categories) {
+  for (const [id, label] of [['named', 'ร้านมีชื่อบนแผนที่'], ['general', 'ร้าน Local ทั่วไป']]) {
     const option = document.createElement('option');
-    option.value = category.id;
-    option.textContent = category.label;
+    option.value = id;
+    option.textContent = label;
     categorySelect.append(option);
   }
   byId('results').hidden = true;

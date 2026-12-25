@@ -15,41 +15,41 @@
       <label>เลือกกลุ่มรายชื่อ
         <select id="group-filter"><option value="all">ทุกกลุ่ม</option></select>
       </label>
-      <button type="button" class="button button-light" id="print-map">พิมพ์แผนที่เป้าหมาย A3</button>
-      <button type="button" class="button button-light" id="print-list">พิมพ์รายชื่อ A/B</button>
-      <button type="button" class="button button-primary" id="print-all">พิมพ์ชุดเป้าหมาย A/B</button>
+      <button type="button" class="button button-light" id="print-map">พิมพ์แผนที่ Local A3</button>
+      <button type="button" class="button button-light" id="print-list">พิมพ์รายชื่อ Local A4</button>
+      <button type="button" class="button button-primary" id="print-all">พิมพ์ชุด Local</button>
     </div>
   </nav>
   <main id="print-document">
     <section class="map-page page" aria-labelledby="map-title">
       <header class="page-head">
-        <div><p class="kicker">LOTUS B2B · PRIORITY SALES ATLAS</p><h1 id="map-title">แผนที่ผู้มุ่งหวังสินค้าอาหารสดรอบสาขา</h1><p class="subtitle">Lotus’s สุขาภิบาล 3 · รัศมี 5 กม. · แสดงเป้าหมายเกรด A/B สำหรับจัดลำดับลงพื้นที่</p></div>
+        <div><p class="kicker">LOTUS B2B · LOCAL SALES ATLAS</p><h1 id="map-title">แผนที่ร้าน Local รอบสาขา</h1><p class="subtitle">Lotus’s สุขาภิบาล 3 · รัศมี 5 กม. · แยกร้านมีชื่อบนแผนที่กับร้าน Local ทั่วไป</p></div>
         <div class="stamp"><span>รัศมี</span><strong>5 กม.</strong><small>ระยะเส้นตรง</small></div>
       </header>
       <div class="map-summary">
-        <div class="summary-cell"><span>เป้าหมาย A/B</span><strong id="total-count">—</strong></div>
-        <div class="summary-cell"><span>เกรด A · ★★★</span><strong id="food-count">—</strong></div>
-        <div class="summary-cell"><span>เกรด B · ★★</span><strong id="retail-count">—</strong></div>
-        <div class="summary-cell"><span>ร้านอาหาร / เครื่องดื่ม · ในชุดพิมพ์</span><strong id="institution-count">—</strong></div>
-        <div class="summary-cell"><span>ค้าปลีกอาหาร · ในชุดพิมพ์</span><strong id="stay-count">—</strong></div>
+        <div class="summary-cell"><span>Local ในชุดพิมพ์</span><strong id="total-count">—</strong></div>
+        <div class="summary-cell"><span>ร้านมีชื่อบนแผนที่</span><strong id="food-count">—</strong></div>
+        <div class="summary-cell"><span>ร้าน Local ทั่วไป</span><strong id="retail-count">—</strong></div>
+        <div class="summary-cell"><span>A · โอกาสตรง</span><strong id="institution-count">—</strong></div>
+        <div class="summary-cell"><span>B/C · ตรวจผู้ซื้อ</span><strong id="stay-count">—</strong></div>
       </div>
       <div class="map-layout">
         <aside class="map-rail map-left-rail">
-          <section class="rail-block"><h2>หมวดเป้าหมาย A/B</h2><ul id="legend" class="legend"></ul></section>
+          <section class="rail-block"><h2>สัญลักษณ์ร้าน Local</h2><ul id="legend" class="legend"></ul></section>
           <section class="rail-block nearby-block"><h2>ใกล้สาขาที่สุด</h2><ol id="nearest-places" class="nearest-places"></ol></section>
-          <p class="map-note">A ★★★ = ร้านอาหาร/ค้าปลีกอาหาร · B ★★ = โรงเรียน/สุขภาพ/ที่พัก · ยืนยันผู้ซื้อก่อนเสนอขาย</p>
+          <p class="map-note">ชื่อบนแผนที่ = มีชื่อในข้อมูล OSM · Local ทั่วไป = ไม่มีชื่อกิจการชัดเจน ให้ Sale ตรวจหน้างาน</p>
         </aside>
         <div class="map-frame"><div id="area-map" aria-label="แผนที่สถานที่เป้าหมายในรัศมีห้ากิโลเมตร"></div><span class="map-scale">วงแหวนแสดงระยะ 5 กม. จาก Lotus’s สุขาภิบาล 3</span></div>
         <aside class="map-rail map-right-rail">
-          <section class="rail-block competitor-block"><h2>แท็กเครือข่ายในรายชื่อ</h2><p class="rail-note">พบจากข้อมูล OSM เท่านั้น ไม่ใช่จำนวนสาขาครบถ้วน</p><ul id="competitors" class="competitors"></ul></section>
+          <section class="rail-block print-key"><h2>เกณฑ์คัดรายชื่อ</h2><p>แสดงร้านและองค์กร Local ที่มีโอกาสเป็นผู้ซื้อ<br>ตัดร้านเชน คู่แข่ง ห้าง และค้าปลีกขนาดใหญ่ออกจากชุดนี้<br>“มีชื่อบนแผนที่” ไม่ได้แปลว่าร้านดังหรือยืนยันว่าร้านยังเปิดอยู่</p></section>
           <section class="rail-block distance-block"><h2>จำนวนตามระยะ</h2><ul id="distance-bands" class="distance-bands"></ul></section>
-          <section class="rail-block print-key"><h2>เกณฑ์จัดเกรด</h2><p>A ★★★ ร้านอาหาร/ค้าปลีกอาหารที่มีแนวโน้มใช้วัตถุดิบสดโดยตรง<br>B ★★ สถาบันหรือที่พักที่อาจจัดซื้อเป็นรอบ<br>คะแนนเป็นการจัดลำดับจากประเภทธุรกิจ ไม่ใช่การยืนยันยอดซื้อ</p></section>
-          <p class="map-note">ระยะเป็นเส้นตรง · แผนที่นำทาง Google Maps เปิดจาก CRM · ตรวจชื่อ/พิกัดก่อนเข้าพบ</p>
+          <section class="rail-block print-key"><h2>ดาวโอกาสขาย</h2><p>A ★★★ ร้านอาหารหรือผู้ใช้วัตถุดิบโดยตรง<br>B ★★ สถาบัน/สุขภาพ/ที่พัก · ตรวจผู้ซื้อ<br>C ★ ร้าน Local ทั่วไป · ยืนยันกิจการและความต้องการก่อนเสนอขาย</p></section>
+          <p class="map-note">ระยะเป็นเส้นตรง · ตรวจชื่อ/พิกัดและผู้ตัดสินใจก่อนเข้าพบ</p>
         </aside>
       </div>
       <footer class="page-foot"><span>ศูนย์กลาง 13.807364, 100.7250354</span><span id="source-date">กำลังอ่านวันที่ข้อมูล…</span><span>OSM © contributors · ODbL · BMA Schools (2024-07-31)</span></footer>
     </section>
-    <section class="directory-wrap" id="directories" aria-label="บัญชีรายชื่อสถานที่"></section>
+    <section class="directory-wrap" id="directories" aria-label="บัญชีรายชื่อ Local"></section>
   </main>
   <div id="load-state" class="load-state">กำลังจัดทำบัญชีรายชื่อเพื่อพิมพ์…</div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>

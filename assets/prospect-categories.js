@@ -25,6 +25,12 @@
   ].map(([id, label, color, description]) => ({ id, label, color, description }));
 
   const has = (value, values) => values.includes(value);
+  const localBusinessCategories = new Set([
+    'food', 'food_retail', 'market_wholesale', 'specialty_retail', 'education', 'health', 'office',
+    'government', 'finance', 'logistics', 'automotive', 'fuel', 'lodging', 'community', 'industrial'
+  ]);
+  const chainPattern = /7\s*[-/]?\s*(?:11|eleven)|seven\s*eleven|เซเว่น|บิ๊ก\s*ซี|big\s*c|มินิบิ๊กซี|lotus'?s?|โลตัส|makro|แม็คโคร|tops|ท็อปส์|cj\s*more|family\s*mart|แฟมิลี่มาร์ท|starbucks|สตาร์บัคส์|cafe\s*amazon|amazon\s*cafe|คาเฟ่\s*อเมซอน|kfc|mcdonald|แมคโดนัลด์|ptt|ปตท|bangchak|บางจาก|shell|เชลล์|susco|b\s*-?\s*quik|โตโยต้า|toyota/i;
+  const mallPattern = /\bmall\b|shopping\s*(?:center|centre)|ห้าง|ศูนย์การค้า/i;
   function classify(tags = {}) {
     if (tags.government || tags.office === 'government' || has(tags.amenity, ['townhall', 'police', 'fire_station', 'post_office', 'courthouse', 'public_building'])) return 'government';
     if (has(tags.amenity, ['bank', 'atm']) || tags.office === 'financial') return 'finance';
@@ -50,5 +56,33 @@
     if (has(tags.amenity, ['shelter', 'toilets', 'parking', 'parking_space', 'telephone', 'drinking_water', 'fountain', 'vending_machine', 'recycling'])) return 'public_amenity';
     return 'unclassified';
   }
-  window.ProspectCategories = { categories, classify, byId: new Map(categories.map((category) => [category.id, category])) };
+  function exclusionReason(tags = {}) {
+    const values = [tags.brand, tags.operator, tags['name:th'], tags.name].filter(Boolean);
+    const chain = values.find((value) => chainPattern.test(value));
+    if (chain) return `เชน/คู่แข่ง: ${chain}`;
+    if (has(tags.shop, ['mall', 'supermarket', 'department_store', 'shopping_centre']) || tags.landuse === 'retail') return 'ห้าง/ค้าปลีกขนาดใหญ่';
+    if (tags.building === 'retail' && !tags.shop && !tags.amenity && !tags.office) return 'อาคารหรือพื้นที่ค้าปลีก ไม่ใช่ร้านยืนยันแล้ว';
+    if (mallPattern.test(values.join(' '))) return 'ห้าง/ศูนย์การค้า';
+    return '';
+  }
+  function isLocalLead(tags = {}) {
+    return !exclusionReason(tags) && localBusinessCategories.has(classify(tags));
+  }
+  function localSegment(tags = {}) {
+    const excluded = exclusionReason(tags);
+    if (excluded) return { id: 'excluded', label: 'ตัดออก · เชน/คู่แข่ง/ห้าง', reason: excluded };
+    if (!isLocalLead(tags)) return { id: 'area', label: 'พื้นที่อ้างอิง / ไม่ใช่ร้าน', reason: 'ไม่ใช่กิจการเป้าหมาย Local' };
+    const named = Boolean(tags['name:th'] || tags.name || tags.brand || tags.operator);
+    return named
+      ? { id: 'named', label: 'ร้านมีชื่อบนแผนที่', reason: '' }
+      : { id: 'general', label: 'ร้าน Local ทั่วไป', reason: 'ไม่มีชื่อกิจการชัดเจนในข้อมูลแผนที่ · ตรวจหน้างาน' };
+  }
+  window.ProspectCategories = {
+    categories,
+    classify,
+    exclusionReason,
+    isLocalLead,
+    localSegment,
+    byId: new Map(categories.map((category) => [category.id, category]))
+  };
 })();
