@@ -1,6 +1,6 @@
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
 const RADIUS = 5000;
-const PAGE_SIZE = 48;
+const PAGE_SIZE = 40;
 const GROUPS = [
   ['food', 'ร้านอาหาร / เครื่องดื่ม', '#d47d39'],
   ['retail', 'ค้าปลีก / ค้าส่ง', '#b84e3f'],
