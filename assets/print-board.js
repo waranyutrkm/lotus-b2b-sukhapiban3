@@ -133,6 +133,18 @@ function populateSummary(list) {
     item.append(name, value);
     competitorList.append(item);
   });
+
+  const nearest = document.getElementById('nearest-places');
+  nearest.replaceChildren();
+  [...list].sort((a, b) => a.distanceMeters - b.distanceMeters).slice(0, 14).forEach((record) => {
+    const item = document.createElement('li');
+    const name = document.createElement('b');
+    name.textContent = displayName(record);
+    const distance = document.createElement('span');
+    distance.textContent = distanceLabel(record.distanceMeters);
+    item.append(name, distance);
+    nearest.append(item);
+  });
 }
 
 function drawMap(list) {
@@ -150,6 +162,12 @@ function drawMap(list) {
   for (const record of list) {
     const group = GROUP_MAP.get(record.group);
     L.circleMarker([record.lat, record.lon], { radius: 2.4, color: '#fff', weight: .55, fillColor: group.color, fillOpacity: .86 }).addTo(markerLayer);
+    const taggedBrand = `${record.tags.brand || ''} ${record.tags.operator || ''}`;
+    const mapBrand = ['Makro', 'Tops', 'Big C', 'Lotus'].find((brand) => taggedBrand.toLowerCase().includes(brand.toLowerCase()));
+    if (mapBrand) {
+      const icon = L.divIcon({ className: 'map-brand-icon', html: `<span>${mapBrand}</span>`, iconAnchor: [0, 0] });
+      L.marker([record.lat, record.lon], { icon, keyboard: false, interactive: false }).addTo(markerLayer);
+    }
   }
   areaMap.invalidateSize();
 }

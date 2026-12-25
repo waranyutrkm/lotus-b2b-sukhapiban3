@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>แผนที่และบัญชีรายชื่อ A4 · Lotus B2B</title>
+  <title>แผนที่ A3 และบัญชีรายชื่อ A4 · Lotus B2B</title>
   <link rel="stylesheet" href="../assets/print-board.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
@@ -15,9 +15,9 @@
       <label>เลือกกลุ่มรายชื่อ
         <select id="group-filter"><option value="all">ทุกกลุ่ม</option></select>
       </label>
-      <button type="button" class="button button-light" id="print-map">พิมพ์แผนที่ A4</button>
+      <button type="button" class="button button-light" id="print-map">พิมพ์แผนที่ A3</button>
       <button type="button" class="button button-light" id="print-list">พิมพ์บัญชีรายชื่อ</button>
-      <button type="button" class="button button-primary" id="print-all">พิมพ์ทั้งหมด</button>
+      <button type="button" class="button button-primary" id="print-all">พิมพ์ทั้งชุด · A3 + A4</button>
     </div>
   </nav>
   <main id="print-document">
@@ -34,15 +34,20 @@
         <div class="summary-cell"><span>ที่พัก / คอนโด</span><strong id="stay-count">—</strong></div>
       </div>
       <div class="map-layout">
-        <div class="map-frame"><div id="area-map" aria-label="แผนที่สถานที่เป้าหมายในรัศมีห้ากิโลเมตร"></div><span class="map-scale">พื้นที่ 5 กม. จาก Lotus’s สุขาภิบาล 3</span></div>
-        <aside class="map-rail">
+        <aside class="map-rail map-left-rail">
           <section class="rail-block"><h2>กลุ่มสถานที่</h2><ul id="legend" class="legend"></ul></section>
-          <section class="rail-block competitor-block"><h2>เครือข่ายที่พบในแผนที่</h2><p class="rail-note">นับจากแท็กแบรนด์/ผู้ดำเนินการใน OSM เท่านั้น</p><ul id="competitors" class="competitors"></ul></section>
-          <section class="rail-block distance-block"><h2>แบ่งตามระยะ</h2><ul id="distance-bands" class="distance-bands"></ul></section>
-          <p class="map-note">ใช้ตารางรายชื่อหน้าถัดไปเพื่อไล่เข้าพบ · กดหรือสแกนลิงก์ Google Maps รายแถวในไฟล์ดิจิทัล</p>
+          <section class="rail-block nearby-block"><h2>ใกล้สาขาที่สุด</h2><ol id="nearest-places" class="nearest-places"></ol></section>
+          <p class="map-note">สีหมุดแยกตามหมวด · ตัวเลขรายชื่ออ้างอิงตารางหน้าถัดไป</p>
+        </aside>
+        <div class="map-frame"><div id="area-map" aria-label="แผนที่สถานที่เป้าหมายในรัศมีห้ากิโลเมตร"></div><span class="map-scale">วงแหวนแสดงระยะ 5 กม. จาก Lotus’s สุขาภิบาล 3</span></div>
+        <aside class="map-rail map-right-rail">
+          <section class="rail-block competitor-block"><h2>เครือข่ายที่พบ</h2><p class="rail-note">นับแท็กแบรนด์/ผู้ดำเนินการใน OSM</p><ul id="competitors" class="competitors"></ul></section>
+          <section class="rail-block distance-block"><h2>จำนวนตามระยะ</h2><ul id="distance-bands" class="distance-bands"></ul></section>
+          <section class="rail-block print-key"><h2>วิธีอ่านแผนที่</h2><p>จุดสีคือสถานที่ในข้อมูลสาธารณะ เส้นวงกลมคือรัศมี 5 กม. ระยะในบัญชีรายชื่อวัดจากเส้นตรงถึงพิกัดจุด</p></section>
+          <p class="map-note">ลิงก์ Google Maps สำหรับนำทางอยู่ในหน้าเว็บและ CRM</p>
         </aside>
       </div>
-      <footer class="page-foot"><span>ศูนย์กลาง 13.807364, 100.7250354</span><span id="source-date">กำลังอ่านวันที่ข้อมูล…</span><span>© OpenStreetMap contributors · ODbL</span></footer>
+      <footer class="page-foot"><span>ศูนย์กลาง 13.807364, 100.7250354</span><span id="source-date">กำลังอ่านวันที่ข้อมูล…</span><span>แผนที่ OpenStreetMap · © OpenStreetMap contributors · ODbL</span></footer>
     </section>
     <section class="directory-wrap" id="directories" aria-label="บัญชีรายชื่อสถานที่"></section>
   </main>
