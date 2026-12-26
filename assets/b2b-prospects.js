@@ -1,4 +1,4 @@
-const STORE_KEY = 'lotus-b2b-local-v2';
+const STORE_KEY = 'lotus-b2b-local-v3';
 const DB_NAME = 'lotus-b2b-prospects';
 const CENTER = { lat: 13.807364, lon: 100.7250354 };
 const RADIUS_METERS = 5000;
@@ -38,14 +38,14 @@ async function readCache() {
   });
 }
 
-async function writeCache(records, fetchedAt) {
+async function writeCache(records, fetchedAt, schoolSourceDate) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(['businesses', 'meta'], 'readwrite');
     const store = tx.objectStore('businesses');
     store.clear();
     for (const record of records) store.put(record);
-    tx.objectStore('meta').put({ key: STORE_KEY, fetchedAt, recordCount: records.length, source: 'OpenStreetMap' });
+    tx.objectStore('meta').put({ key: STORE_KEY, fetchedAt, schoolSourceDate, recordCount: records.length, source: 'OpenStreetMap + BMA Schools' });
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error || new Error('บันทึกข้อมูลร้านลง local ไม่สำเร็จ'));
     tx.onabort = () => reject(tx.error || new Error('การบันทึกข้อมูลร้านถูกยกเลิก'));
@@ -73,7 +73,36 @@ function normaliseElement(element, fetchedAt) {
     lon,
     distanceMeters: Math.round(distanceMeters(CENTER, { lat, lon })),
     tags,
-    source: 'OpenStreetMap contributors · ODbL',
+    source: element.source || 'OpenStreetMap contributors · ODbL',
+    retrievedAt: fetchedAt
+  };
+}
+
+function normaliseBmaSchool(school, fetchedAt) {
+  const lat = Number(school.lat);
+  const lon = Number(school.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return {
+    key: `bma-school/${school.id}`,
+    osmType: 'bma-school',
+    osmId: school.id,
+    lat,
+    lon,
+    distanceMeters: Math.round(distanceMeters(CENTER, { lat, lon })),
+    tags: {
+      name: school.name,
+      'name:th': school.name,
+      amenity: 'school',
+      phone: school.phone || '',
+      website: school.website || '',
+      'addr:full': school.address || '',
+      students: school.students || '',
+      staff: school.staff || '',
+      classrooms: school.classrooms || '',
+      school_type: school.schoolType || 'โรงเรียน กทม.',
+      source_type: 'BMA school'
+    },
+    source: 'BMA Schools',
     retrievedAt: fetchedAt
   };
 }
@@ -149,7 +178,14 @@ function createBusinessCard(record, index) {
   info.append(title, type);
   const chips = document.createElement('div');
   chips.className = 'place-meta';
-  for (const chip of [formatDistance(record.distanceMeters), tags.cuisine?.replaceAll(';', ', '), tags.opening_hours]) {
+  for (const chip of [
+    formatDistance(record.distanceMeters),
+    tags.cuisine?.replaceAll(';', ', '),
+    tags.opening_hours,
+    tags.students && `นักเรียน ${tags.students} คน`,
+    tags.staff && `ครู/บุคลากร ${tags.staff} คน`,
+    tags.classrooms && `${tags.classrooms} ห้องเรียน`
+  ]) {
     if (!chip) continue;
     const item = document.createElement('span');
     item.className = 'meta-chip';
@@ -309,7 +345,7 @@ function renderBusinesses() {
   if (!filtered.length) {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.textContent = businesses.some((record) => window.ProspectCategories.isLocalLead(record.tags)) ? 'ไม่พบร้าน Local ตามคำค้นหาหรือตัวกรองนี้' : 'ยังไม่พบร้าน Local · กดอัปเดตข้อมูลร้านเพื่อค้นหารอบสาขา';
+    empty.textContent = businesses.some((record) => window.ProspectCategories.isLocalLead(record.tags)) ? 'ไม่พบร้าน Local ตามคำค้นหาหรือตัวกรองนี้' : 'ไม่พบรายการ Local ในชุดข้อมูลที่โหลด';
     list.append(empty);
     const emptyRow = document.createElement('tr');
     const cell = document.createElement('td');
@@ -331,64 +367,47 @@ function renderBusinesses() {
   }
 }
 
-function displayFetchedAt(fetchedAt, count) {
+function displayFetchedAt(fetchedAt, count, schoolSourceDate) {
   const formatted = new Date(fetchedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-  status(`บันทึกข้อมูล ${count.toLocaleString('th-TH')} สถานที่ในรัศมี 5 กม. · อัปเดต ${formatted}`);
+  const schoolDate = schoolSourceDate ? ` · ข้อมูลโรงเรียน กทม. ${schoolSourceDate}` : '';
+  status(`โหลดข้อมูลตั้งต้น ${count.toLocaleString('th-TH')} จุดในรัศมี 5 กม. · OSM ${formatted}${schoolDate}`);
 }
 
 async function loadBusinesses({ refresh = false } = {}) {
   const button = byId('search-button');
   button.disabled = true;
-  button.textContent = 'กำลังดึงข้อมูล…';
-  status('กำลังเรียกข้อมูลร้านทั้งหมดในรัศมี 5 กม. จาก OpenStreetMap…');
+  button.textContent = 'กำลังโหลดข้อมูล…';
+  status('กำลังโหลดข้อมูล OpenStreetMap และโรงเรียน กทม. จากชุดข้อมูลของหน้านี้…');
   try {
-    const apiUrl = new URL('../api/b2b/osm-prospects', window.location.href);
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ radiusMeters: RADIUS_METERS })
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message || result.error || 'ดึงข้อมูลร้านไม่สำเร็จ');
-    const fetchedAt = result.fetchedAt || new Date().toISOString();
-    const records = (result.elements || []).map((element) => normaliseElement(element, fetchedAt)).filter(Boolean);
-    const unique = [...new Map(records.map((record) => [record.key, record])).values()]
+    const cacheMode = refresh ? 'reload' : 'default';
+    const [osmResponse, schoolResponse] = await Promise.all([
+      fetch('../data/prospects.json', { cache: cacheMode }),
+      fetch('../data/bma-school-prospects.json', { cache: cacheMode })
+    ]);
+    if (!osmResponse.ok) throw new Error(`โหลดชุดข้อมูล OSM ไม่ได้ (${osmResponse.status})`);
+    if (!schoolResponse.ok) throw new Error(`โหลดข้อมูลโรงเรียน กทม. ไม่ได้ (${schoolResponse.status})`);
+    const [snapshot, schoolSnapshot] = await Promise.all([osmResponse.json(), schoolResponse.json()]);
+    const fetchedAt = snapshot.fetchedAt || new Date().toISOString();
+    const records = (snapshot.elements || []).map((element) => normaliseElement(element, fetchedAt));
+    const schools = (schoolSnapshot.elements || []).map((school) => normaliseBmaSchool(school, fetchedAt));
+    const unique = [...new Map([...records, ...schools].filter(Boolean).map((record) => [record.key, record])).values()]
       .filter((record) => record.distanceMeters <= RADIUS_METERS)
       .sort((a, b) => a.distanceMeters - b.distanceMeters);
-    await writeCache(unique, fetchedAt);
+    await writeCache(unique, fetchedAt, schoolSnapshot.sourceDate);
     businesses = unique;
     visibleLimit = PAGE_SIZE;
     renderBusinesses();
-    displayFetchedAt(fetchedAt, unique.length);
+    displayFetchedAt(fetchedAt, unique.length, schoolSnapshot.sourceDate);
   } catch (error) {
-    try {
-      const snapshotUrl = new URL('../data/prospects.json', window.location.href);
-      const snapshotResponse = await fetch(snapshotUrl, { cache: refresh ? 'reload' : 'default' });
-      if (!snapshotResponse.ok) throw error;
-      const snapshot = await snapshotResponse.json();
-      const fetchedAt = snapshot.fetchedAt || new Date().toISOString();
-      const records = (snapshot.elements || []).map((element) => normaliseElement(element, fetchedAt)).filter(Boolean);
-      businesses = [...new Map(records.map((record) => [record.key, record])).values()]
-        .filter((record) => record.distanceMeters <= RADIUS_METERS)
-        .sort((a, b) => a.distanceMeters - b.distanceMeters);
-      await writeCache(businesses, fetchedAt);
-      visibleLimit = PAGE_SIZE;
-      renderBusinesses();
-      const formatted = new Date(fetchedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-      status(`แสดงข้อมูลสำรอง ${businesses.length.toLocaleString('th-TH')} สถานที่จาก OpenStreetMap · ชุดข้อมูล ${formatted}`);
-      return;
-    } catch {
-      // Use the most recent browser-local cache below when neither live API nor the static snapshot is available.
-    }
     const cache = await readCache().catch(() => ({ records: [], meta: null }));
     businesses = cache.records.filter((record) => record.distanceMeters <= RADIUS_METERS);
     renderBusinesses();
     status(cache.records.length
-      ? `อัปเดตจาก OpenStreetMap ไม่สำเร็จ · แสดงข้อมูล local ล่าสุด ${cache.records.length.toLocaleString('th-TH')} ร้าน`
-      : `${error.message || 'เชื่อมต่อ OpenStreetMap ไม่ได้'} · เปิดหน้านี้ผ่าน local preview server หรือเว็บที่ deploy แล้ว`, true);
+      ? `โหลดข้อมูลตั้งต้นไม่สำเร็จ · แสดงข้อมูลที่เคยบันทึกใน browser ${cache.records.length.toLocaleString('th-TH')} จุด · ${error.message}`
+      : `${error.message || 'โหลดข้อมูลตั้งต้นไม่สำเร็จ'} · กรุณาเปิดผ่านเว็บหรือ local preview server`, true);
   } finally {
     button.disabled = false;
-    button.textContent = '↻ อัปเดตข้อมูลร้าน';
+    button.textContent = '↻ โหลดข้อมูลตั้งต้นใหม่';
   }
 }
 
@@ -413,12 +432,13 @@ async function initialise() {
   byId('category-filter').addEventListener('change', () => { visibleLimit = PAGE_SIZE; renderBusinesses(); });
   byId('table-more').addEventListener('click', () => { visibleLimit += PAGE_SIZE; renderBusinesses(); });
   byId('export-csv').addEventListener('click', () => {
-    const headers = ['ชื่อร้าน', 'ประเภท', 'ระยะทางเมตร', 'เบอร์โทร', 'เว็บไซต์', 'ที่อยู่', 'latitude', 'longitude', 'OSM type', 'OSM id', 'OSM tags'];
+    const headers = ['ชื่อร้าน', 'ประเภท', 'ระยะทางเมตร', 'เบอร์โทร', 'เว็บไซต์', 'ที่อยู่', 'ละติจูด', 'ลองจิจูด', 'นักเรียน', 'ครู/บุคลากร', 'ห้องเรียน', 'แหล่งข้อมูล', 'ชนิดข้อมูล', 'รหัสต้นทาง', 'tags'];
     const quote = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
     const rows = filtered.map((record) => [
       labelFor(record), categoryLabel(record), record.distanceMeters,
       record.tags.phone || record.tags['contact:phone'], record.tags.website || record.tags['contact:website'],
-      addressFor(record), record.lat, record.lon, record.osmType, record.osmId, JSON.stringify(record.tags)
+      addressFor(record), record.lat, record.lon, record.tags.students, record.tags.staff, record.tags.classrooms,
+      record.source, record.osmType, record.osmId, JSON.stringify(record.tags)
     ]);
     const csv = `\uFEFF${[headers, ...rows].map((row) => row.map(quote).join(',')).join('\r\n')}`;
     const link = document.createElement('a');
@@ -451,12 +471,12 @@ async function initialise() {
     businesses = cache.records.filter((record) => record.distanceMeters <= RADIUS_METERS);
     renderBusinesses();
     if (cache.records.length && cache.meta?.fetchedAt) {
-      displayFetchedAt(cache.meta.fetchedAt, cache.records.length);
+      displayFetchedAt(cache.meta.fetchedAt, cache.records.length, cache.meta.schoolSourceDate);
       const age = Date.now() - new Date(cache.meta.fetchedAt).getTime();
       if (age < 24 * 60 * 60 * 1000) return;
     }
   } catch {
-    status('กำลังเตรียม local database ก่อนดึงข้อมูล…');
+    status('กำลังเตรียม local database ก่อนโหลดข้อมูลตั้งต้น…');
   }
   await loadBusinesses();
 }

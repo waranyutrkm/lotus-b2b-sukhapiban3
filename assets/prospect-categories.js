@@ -29,7 +29,7 @@
     'food', 'food_retail', 'market_wholesale', 'specialty_retail', 'education', 'health', 'office',
     'government', 'finance', 'logistics', 'automotive', 'fuel', 'lodging', 'community', 'industrial'
   ]);
-  const chainPattern = /7\s*[-/]?\s*(?:11|eleven)|seven\s*eleven|เซเว่น|บิ๊ก\s*ซี|big\s*c|มินิบิ๊กซี|lotus'?s?|โลตัส|makro|แม็คโคร|tops|ท็อปส์|cj\s*more|family\s*mart|แฟมิลี่มาร์ท|starbucks|สตาร์บัคส์|kfc|mcdonald|แมคโดนัลด์|ptt|ปตท|bangchak|บางจาก|shell|เชลล์|susco|b\s*-?\s*quik|โตโยต้า|toyota/i;
+  const chainPattern = /7\s*[-/]?\s*(?:11|eleven)|seven\s*eleven|เซเว่น|บิ๊ก\s*ซี|big\s*c|มินิบิ๊กซี|lotus'?s?|โลตัส|makro|แม็คโคร|tops|ท็อปส์|cj\s*more|family\s*mart|แฟมิลี่มาร์ท|starbucks|สตาร์บัคส์|amazon\b|อเมซอน|kfc|mcdonald|แมคโดนัลด์|ptt|ปตท|bangchak|บางจาก|shell|เชลล์|susco|b\s*-?\s*quik|โตโยต้า|toyota/i;
   const mallPattern = /\bmall\b|shopping\s*(?:center|centre)|ห้าง|ศูนย์การค้า/i;
   function classify(tags = {}) {
     if (tags.government || tags.office === 'government' || has(tags.amenity, ['townhall', 'police', 'fire_station', 'post_office', 'courthouse', 'public_building'])) return 'government';
