@@ -413,8 +413,36 @@ async function loadBusinesses({ refresh = false } = {}) {
 
 function openLead(record) {
   byId('selected-place').textContent = `${labelFor(record)} · ${categoryLabel(record)} · ${formatDistance(record.distanceMeters)} · รหัส ${record.key}`;
+  renderProductFit(record);
   byId('lead-panel').hidden = false;
   byId('lead-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderProductFit(record) {
+  const target = byId('product-fit');
+  const guide = window.LotusSkuOffers?.segments?.[categoryFor(record)] || window.LotusSkuOffers?.segments?.other;
+  target.replaceChildren();
+  if (!guide) return;
+  const heading = document.createElement('h3');
+  heading.textContent = `แนวทางสินค้า · ${guide.title}`;
+  const intro = document.createElement('p');
+  intro.textContent = guide.lead;
+  const note = document.createElement('p');
+  note.className = 'product-fit-caution';
+  note.textContent = `คัดกรอง: ${guide.ask} · ${guide.caution}`;
+  const list = document.createElement('div');
+  list.className = 'sku-suggestions';
+  for (const item of guide.sku || []) {
+    const link = document.createElement('a');
+    link.href = item.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `${item.sku || 'รอตรวจรหัส'} · ${item.name}`;
+    list.append(link);
+  }
+  const disclaimer = document.createElement('small');
+  disclaimer.textContent = 'SKU ตัวอย่างสำหรับเริ่มคุย ไม่ใช่ความสนใจที่ลูกค้ายืนยัน · ตรวจราคาและสต็อกสาขาก่อนเสนอ';
+  target.append(heading, intro, note, list, disclaimer);
 }
 
 async function initialise() {

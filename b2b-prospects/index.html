@@ -22,7 +22,7 @@
         <h1>ค้นหาร้าน Local รอบสาขา</h1>
         <p class="subhead">เน้นร้านและองค์กรในพื้นที่ แยกกิจการที่มีชื่อบนแผนที่กับร้าน Local ทั่วไป · ตัด 7‑Eleven เชนค้าปลีก ห้าง และคู่แข่งออกจากรายการ</p>
       </div>
-      <div class="intro-actions"><a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit" target="_blank" rel="noopener noreferrer">เปิดฐานข้อมูลและบันทึกการขาย ↗</a><a class="back-link" href="/fresh-picks/">ดูสินค้า Fresh Picks ↗</a></div>
+      <div class="intro-actions"><a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit" target="_blank" rel="noopener noreferrer">เปิดฐานข้อมูลและบันทึกการขาย ↗</a><a class="back-link" href="https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit?gid=927420112#gid=927420112" target="_blank" rel="noopener noreferrer">เปิดแคตตาล็อก SKU Lotus ↗</a><a class="back-link" href="/fresh-picks/">ดูสินค้า Fresh Picks ↗</a></div>
     </section>
 
     <section class="search-panel" aria-label="ข้อมูลการค้นหาร้าน">
@@ -53,6 +53,7 @@
     <section class="lead-panel" id="lead-panel" hidden>
       <div class="lead-heading"><div><p class="eyebrow">FIELD SALES CRM · GOOGLE LOGIN</p><h2>บันทึกข้อมูลลูกค้าในชีต</h2></div><button class="close-button" id="close-lead" type="button" aria-label="ปิด">×</button></div>
       <p class="selected-place" id="selected-place"></p>
+      <section class="product-fit-card" id="product-fit" aria-live="polite"></section>
       <p class="form-hint">ระบบจะไม่เก็บข้อมูลลูกค้าไว้ใน browser ของเครื่องนี้ · เปิด Google Sheets แล้วลงชื่อเข้าใช้บัญชีที่ได้รับสิทธิ์ จากนั้นค้นหาร้านด้วยชื่อหรือรหัสร้าน</p>
       <a class="sheet-link sheet-primary" id="open-sheet-from-lead" href="https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit" target="_blank" rel="noopener noreferrer">เปิด Google Sheets CRM เพื่อบันทึก ↗</a>
     </section>
@@ -68,6 +69,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" defer></script>
   <script src="../assets/prospect-categories.js" defer></script>
+  <script src="../assets/lotus-sku-offers.js" defer></script>
   <script src="../assets/b2b-prospects.js" defer></script>
 </body>
 </html>
