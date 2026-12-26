@@ -445,7 +445,34 @@ function renderProductFit(record) {
   target.append(heading, intro, note, list, disclaimer);
 }
 
+function renderOfferGuide() {
+  const select = byId('offer-category');
+  const target = byId('offer-guide-results');
+  const guide = window.LotusSkuOffers?.segments?.[select.value] || window.LotusSkuOffers?.segments?.other;
+  target.replaceChildren();
+  if (!guide) return;
+  const intro = document.createElement('p');
+  intro.className = 'offer-guide-lead';
+  intro.textContent = guide.lead;
+  const questions = document.createElement('p');
+  questions.className = 'offer-guide-questions';
+  questions.textContent = `ถามลูกค้าก่อน: ${guide.ask}`;
+  const links = document.createElement('div');
+  links.className = 'sku-suggestions';
+  for (const item of guide.sku || []) {
+    const link = document.createElement('a');
+    link.href = item.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `${item.sku || 'รอตรวจรหัส'} · ${item.name}`;
+    links.append(link);
+  }
+  target.append(intro, questions, links);
+}
+
 async function initialise() {
+  byId('offer-category').addEventListener('change', renderOfferGuide);
+  renderOfferGuide();
   const categorySelect = byId('category-filter');
   for (const [id, label] of [['named', 'ร้านมีชื่อบนแผนที่'], ['general', 'ร้าน Local ทั่วไป']]) {
     const option = document.createElement('option');

@@ -34,6 +34,15 @@
         ข้อมูลตั้งต้นมาจากชุดข้อมูล OpenStreetMap (© contributors · ODbL) และโรงเรียน กทม. (BMA) · ปุ่มโหลดใหม่อ่านชุดข้อมูลที่เผยแพร่กับเว็บ ไม่ใช่การค้นหาแผนที่สด · “มีชื่อบนแผนที่” ไม่ได้ยืนยันความดังหรือการเปิดกิจการ · ตัดเชน/คู่แข่ง/ห้างรวมถึง Café Amazon ตามชื่อและแท็ก · ข้อมูลลูกค้าและบันทึก Sale อยู่ใน Google Sheets
     </div>
 
+    <section class="offer-guide" aria-labelledby="offer-guide-title">
+      <div class="offer-guide-heading"><div><p class="eyebrow">LOTUS SKU · SALES STARTER</p><h2 id="offer-guide-title">เลือกสินค้าเริ่มคุยตามประเภทร้าน</h2><p>ตัวอย่าง SKU สำหรับลูกค้า Local เท่านั้น · ถามความต้องการก่อนเสนอทุกครั้ง</p></div><a class="back-link" href="https://docs.google.com/spreadsheets/d/1SmnjcW5sADQ_Wzi6wPFQsRvQbOwVbllpXoG6sKyExtU/edit?gid=927420112#gid=927420112" target="_blank" rel="noopener noreferrer">เปิด SKU Lotus ทั้งหมด ↗</a></div>
+      <label class="offer-select-label" for="offer-category">ประเภทธุรกิจ</label>
+      <select id="offer-category">
+        <option value="food">ร้านอาหาร / เครื่องดื่ม</option><option value="food_retail">ค้าปลีกอาหาร / ของสด</option><option value="market_wholesale">ตลาด / ค้าส่ง</option><option value="lodging">โรงแรม / ที่พัก</option><option value="education">โรงเรียน / การศึกษา</option><option value="office">สำนักงาน / บริษัท</option><option value="health">โรงพยาบาล / คลินิก / ร้านยา</option><option value="fuel">ปั๊มน้ำมัน / พลังงาน</option><option value="other">กิจการอื่น · สำรวจความต้องการก่อน</option>
+      </select>
+      <div id="offer-guide-results" class="offer-guide-results" aria-live="polite"></div>
+    </section>
+
     <section class="workspace">
       <div class="map-shell">
         <div id="area-map" role="application" aria-label="แผนที่ร้านค้าในรัศมี 5 กิโลเมตร"></div>
